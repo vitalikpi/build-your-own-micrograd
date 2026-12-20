@@ -2,7 +2,7 @@
 
 
 def derivative(f, x, h=0.0001):
-    raise NotImplementedError
+    return (f(x + h) - f(x)) / h
 
 
 def partials(f, *xs, h=0.0001):
