@@ -54,12 +54,13 @@ def cmd_status():
         mark = 'done' if n < cur else ('>>  ' if n == cur else '    ')
         print(f'{DIM if n > cur else ""}{mark}  {state.stage_title(path)}{RESET}')
     print(f'\nCurrent: stage {cur:02d} of {len(all_stages)}  —  watch {state.stage_watch(dict(all_stages)[cur])}')
-    print('Instructions: ./grad show')
+    path = state.instructions(dict(all_stages)[cur])
+    print(f'Instructions: {path.relative_to(state.ROOT)}  (or ./grad show)')
 
 
 def cmd_show(args):
     n = int(args[0]) if args else state.current()
-    print((dict(state.stages())[n] / 'README.md').read_text())
+    print(state.instructions(dict(state.stages())[n]).read_text())
 
 
 def cmd_test(args):

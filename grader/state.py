@@ -18,15 +18,20 @@ def stages():
     return out
 
 
+def instructions(path):
+    """The stage's instructions, kept at the repo root (stages/NN-slug.md) so they're easy to find."""
+    return ROOT / 'stages' / f'{path.name}.md'
+
+
 def stage_title(path):
-    for line in (path / 'README.md').read_text().splitlines():
+    for line in instructions(path).read_text().splitlines():
         if line.startswith('# '):
             return line[2:].strip()
     return path.name
 
 
 def stage_watch(path):
-    for line in (path / 'README.md').read_text().splitlines():
+    for line in instructions(path).read_text().splitlines():
         if line.startswith('**Watch:**'):
             return line[len('**Watch:**'):].strip()
     return ''

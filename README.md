@@ -5,14 +5,46 @@ A CodeCrafters-style path through Andrej Karpathy's
 [repo](https://github.com/karpathy/micrograd). For each stage:
 watch a segment → implement the piece → `./grad test` → `./grad next`.
 
-## Setup
+## Start here
+
+**1. One-time setup** (in this folder):
 
 ```sh
+python3 -m venv .venv
+source .venv/bin/activate         # run this in every new terminal
 pip install -r requirements.txt   # just pytest
-./grad install-hook               # optional: git init + run ./grad test after every commit
-./grad status
-./grad show                       # instructions for the current stage
+./grad install-hook               # optional: run ./grad test after every commit
 ```
+
+**2. Read your first task:**
+
+```sh
+./grad show
+```
+
+That prints stage 01's instructions: which part of the video to watch (0:00–19:09) and what
+to write. The same instructions are in `stages/01-derivatives.md`; every stage has its file in
+`stages/`.
+
+**3. Do the work.** Watch the segment, then write the code in the file the instructions name.
+For stage 01 that's `solution/micrograd/numeric.py`.
+
+**4. Check it:**
+
+```sh
+./grad test
+```
+
+Fix and rerun until you see `PASS`.
+
+**5. Move on:**
+
+```sh
+./grad next
+```
+
+That prints the next stage's instructions. Go back to step 3 and repeat until stage 12.
+If you lose track, `./grad status` shows where you are.
 
 ## Commands
 
@@ -62,7 +94,6 @@ solution/answers/stage0{3,4}.py hand-computed answers
 | 09 | 1:43:55–1:51:04, 1:57:56–2:01:12 | Neuron / Layer / MLP / parameters |
 | 10 | 1:51:04–1:57:56, 2:01:12–2:14:03 | loss + training loop |
 | 11 | 2:14:03–2:21:10 | `relu`, `Module`, the repo's `nn.py` |
-| 12 | 2:16:46–end + demo.ipynb | train a moons classifier to ≥ 95% held-out accuracy |
+| 12 | 2:21:10–2:25:20 + demo.ipynb | train a moons classifier to ≥ 95% held-out accuracy |
 
-Timestamps follow the video's chapter list as best remembered; if a segment boundary is
-off by a minute, trust the chapter titles in each stage's README.
+Timestamps follow the video's chapter list.

@@ -1,7 +1,7 @@
 # Stage 12: Final boss — classify the moons
 
-**Watch:** 2:16:46 – end — https://www.youtube.com/watch?v=VMj-3S1tku0&t=8206s
-(the full code walkthrough, then PyTorch's tanh backward)
+**Watch:** 2:21:10 – 2:25:20 — https://www.youtube.com/watch?v=VMj-3S1tku0&t=8470s
+(real stuff: diving into PyTorch, finding their backward pass for tanh; conclusion)
 
 Read along: https://github.com/karpathy/micrograd/blob/master/demo.ipynb
 
