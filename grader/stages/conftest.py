@@ -1,0 +1,33 @@
+import os
+import signal
+import sys
+from pathlib import Path
+
+import pytest
+
+GRADER = Path(__file__).resolve().parent.parent
+SOLUTION = Path(os.environ.get('GRAD_SOLUTION', GRADER.parent / 'solution')).resolve()
+
+# The user's code (`micrograd`, `answers`), the reference (`_ref_micrograd`) and `helpers`.
+sys.path[:0] = [str(SOLUTION), str(GRADER / 'reference'), str(GRADER)]
+
+DEFAULT_TIMEOUT = 10
+
+
+def pytest_configure(config):
+    config.addinivalue_line('markers', 'timeout(seconds): per-test time limit')
+
+
+@pytest.fixture(autouse=True)
+def _timeout(request):
+    marker = request.node.get_closest_marker('timeout')
+    secs = marker.args[0] if marker else DEFAULT_TIMEOUT
+
+    def on_alarm(signum, frame):
+        pytest.fail(f'timed out after {secs}s (infinite loop or recursion?)', pytrace=False)
+
+    old = signal.signal(signal.SIGALRM, on_alarm)
+    signal.alarm(secs)
+    yield
+    signal.alarm(0)
+    signal.signal(signal.SIGALRM, old)

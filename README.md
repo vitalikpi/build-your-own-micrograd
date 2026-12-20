@@ -1,0 +1,68 @@
+# karpathy-crafters: build micrograd, one stage at a time
+
+A CodeCrafters-style path through Andrej Karpathy's
+[micrograd lecture](https://www.youtube.com/watch?v=VMj-3S1tku0) and
+[repo](https://github.com/karpathy/micrograd). For each stage:
+watch a segment → implement the piece → `./grad test` → `./grad next`.
+
+## Setup
+
+```sh
+pip install -r requirements.txt   # just pytest
+./grad install-hook               # optional: git init + run ./grad test after every commit
+./grad status
+./grad show                       # instructions for the current stage
+```
+
+## Commands
+
+| | |
+|---|---|
+| `./grad status` | where you are |
+| `./grad show [N]` | stage instructions (current, or stage N) |
+| `./grad test` | run stages 1..current; earlier stages must keep passing |
+| `./grad test N` | run one stage |
+| `./grad next` | advance, only if everything up to the current stage passes |
+
+## Where your code goes
+
+```
+solution/micrograd/numeric.py   stage 01
+solution/micrograd/engine.py    stages 02, 04-08, 11   (class Value)
+solution/micrograd/nn.py        stages 09, 11          (Neuron, Layer, MLP, Module)
+solution/micrograd/train.py     stages 10, 12
+solution/answers/stage0{3,4}.py hand-computed answers
+```
+
+## How grading works
+
+- Tests import your code directly and use the same API as Karpathy (`Value`, `.data`, `.grad`,
+  `._prev`, `._op`, `._backward`, `.backward()`, `MLP(nin, nouts)`, `.parameters()`).
+- Most checks are differential: the grader builds the same expression graph (the video's
+  example plus seeded random graphs) with your `Value` and with Karpathy's reference code in
+  `grader/reference/`, then compares `.data` and `.grad` of every node with a 1e-6 relative
+  tolerance. On a failure it prints the graph and a finite-difference estimate of the
+  gradient.
+- Stages 03/04 check hand-computed answers without revealing them. Stage 12 checks only
+  held-out accuracy, so any training approach that works passes.
+- The reference implementation is in the repo. Reading it is spoiling yourself; that's up to you.
+
+## Stages
+
+| # | Watch | Build |
+|---|---|---|
+| 01 | 0:00–19:09 | numerical derivative and partials |
+| 02 | 19:09–32:10 | `Value`: `+`, `*`, graph bookkeeping |
+| 03 | 32:10–52:52 | backprop by hand + one optimization step |
+| 04 | 52:52–1:09:02 | `tanh` forward; a neuron by hand |
+| 05 | 1:09:02–1:17:32 | `_backward` per op |
+| 06 | 1:17:32–1:22:28 | `backward()` with topological sort |
+| 07 | 1:22:28–1:27:05 | gradient accumulation (node used twice) |
+| 08 | 1:27:05–1:43:55 | constants, `exp`, `**`, `/`, `-` |
+| 09 | 1:43:55–1:51:04, 1:57:56–2:01:12 | Neuron / Layer / MLP / parameters |
+| 10 | 1:51:04–1:57:56, 2:01:12–2:14:03 | loss + training loop |
+| 11 | 2:14:03–2:21:10 | `relu`, `Module`, the repo's `nn.py` |
+| 12 | 2:16:46–end + demo.ipynb | train a moons classifier to ≥ 95% held-out accuracy |
+
+Timestamps follow the video's chapter list as best remembered; if a segment boundary is
+off by a minute, trust the chapter titles in each stage's README.
