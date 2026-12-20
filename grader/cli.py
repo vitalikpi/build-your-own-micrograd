@@ -9,10 +9,9 @@ USAGE = """usage: ./grad <command>
 
   status          show the current stage
   show [N]        print the instructions for the current stage (or stage N)
-  test            run the tests for stages 1..current
+  test            run the tests for stages 1..current; if they pass, unlock the next stage
   test N          run the tests for stage N only
   test --all      run the tests for every stage
-  next            if stages 1..current pass, advance to the next stage
   install-hook    run `./grad test` after every git commit
 """
 
@@ -75,25 +74,15 @@ def cmd_test(args):
     ok = run_stages(nums)
     if ok and not args:
         if cur < all_nums[-1]:
-            print(f'\nStage {cur:02d} passed. Run ./grad next to move on.')
+            # passing the current stage unlocks the next one
+            state.save(cur + 1)
+            path = dict(state.stages())[cur + 1]
+            print(f'\n{GREEN}Stage {cur:02d} passed.{RESET} Next up: {state.stage_title(path)}')
+            print(f'Watch:        {state.stage_watch(path)}')
+            print(f'Instructions: {state.instructions(path).relative_to(state.ROOT)}  (or ./grad show)')
         else:
             print('\nAll stages passed. You built micrograd.')
     return 0 if ok else 1
-
-
-def cmd_next():
-    cur = state.current()
-    last = state.stages()[-1][0]
-    if not run_stages([n for n, _ in state.stages() if n <= cur]):
-        print(f'\nStage {cur:02d} is not passing yet; staying here.')
-        return 1
-    if cur == last:
-        print('\nAll stages passed. You built micrograd.')
-        return 0
-    state.save(cur + 1)
-    print(f'\n{"=" * 70}\n')
-    cmd_show([])
-    return 0
 
 
 def cmd_install_hook():
@@ -118,8 +107,6 @@ def main(argv):
         return cmd_show(args) or 0
     if cmd == 'test':
         return cmd_test(args)
-    if cmd == 'next':
-        return cmd_next()
     if cmd == 'install-hook':
         return cmd_install_hook()
     print(f'unknown command: {cmd}\n\n{USAGE}')

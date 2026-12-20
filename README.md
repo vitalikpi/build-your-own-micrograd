@@ -3,7 +3,7 @@
 A CodeCrafters-style path through Andrej Karpathy's
 [micrograd lecture](https://www.youtube.com/watch?v=VMj-3S1tku0) and
 [repo](https://github.com/karpathy/micrograd). For each stage:
-watch a segment → implement the piece → `./grad test` → `./grad next`.
+watch a segment → implement the piece → `./grad test` → on a pass, you're on the next stage.
 
 ## Start here
 
@@ -35,16 +35,9 @@ For stage 01 that's `solution/micrograd/numeric.py`.
 ./grad test
 ```
 
-Fix and rerun until you see `PASS`.
-
-**5. Move on:**
-
-```sh
-./grad next
-```
-
-That prints the next stage's instructions. Go back to step 3 and repeat until stage 13.
-If you lose track, `./grad status` shows where you are.
+Fix and rerun until you see `PASS`. A pass moves you to the next stage automatically and
+tells you which segment to watch and which file has the instructions. Go back to step 3 and
+repeat until stage 13. If you lose track, `./grad status` shows where you are.
 
 ## Commands
 
@@ -52,9 +45,8 @@ If you lose track, `./grad status` shows where you are.
 |---|---|
 | `./grad status` | where you are |
 | `./grad show [N]` | stage instructions (current, or stage N) |
-| `./grad test` | run stages 1..current; earlier stages must keep passing |
+| `./grad test` | run stages 1..current (earlier stages must keep passing); a pass unlocks the next stage |
 | `./grad test N` | run one stage |
-| `./grad next` | advance, only if everything up to the current stage passes |
 
 ## Where your code goes
 
