@@ -1,4 +1,4 @@
-# Stage 06: `backward()` for a whole graph
+# Stage 07: `backward()` for a whole graph
 
 **Watch:** 1:17:32 – 1:22:28 — https://www.youtube.com/watch?v=VMj-3S1tku0&t=4652s
 (implementing the backward function for a whole expression graph)

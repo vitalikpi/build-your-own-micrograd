@@ -13,7 +13,7 @@ def expected():
 
 
 def test_gradients_by_hand():
-    grads = user('answers.stage03', 'grads')
+    grads = user('answers.manual_backprop', 'grads')
     exp, _ = expected()
     for k in NODES:
         if grads.get(k) is None:
@@ -23,7 +23,7 @@ def test_gradients_by_hand():
 
 
 def test_one_step():
-    got = user('answers.stage03', 'L_after_step')
+    got = user('answers.manual_backprop', 'L_after_step')
     _, exp = expected()
     if got is None:
         fail('L_after_step is not filled in yet')

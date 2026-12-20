@@ -1,4 +1,4 @@
-# Stage 10: Loss and the training loop
+# Stage 11: Loss and the training loop
 
 **Watch:** 1:51:04 – 1:57:56 — https://www.youtube.com/watch?v=VMj-3S1tku0&t=6664s
 (creating a tiny dataset, writing the loss function)

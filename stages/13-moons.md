@@ -1,4 +1,4 @@
-# Stage 12: Final boss — classify the moons
+# Stage 13: Final boss — classify the moons
 
 **Watch:** 2:21:10 – 2:25:20 — https://www.youtube.com/watch?v=VMj-3S1tku0&t=8470s
 (real stuff: diving into PyTorch, finding their backward pass for tanh; conclusion)

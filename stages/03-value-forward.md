@@ -1,4 +1,4 @@
-# Stage 02: The Value object (forward pass)
+# Stage 03: The Value object (forward pass)
 
 **Watch:** 19:09 – 32:10 — https://www.youtube.com/watch?v=VMj-3S1tku0&t=1149s
 (starting the core Value object of micrograd and its visualization)

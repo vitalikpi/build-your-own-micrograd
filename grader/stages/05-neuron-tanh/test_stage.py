@@ -26,7 +26,7 @@ def expected():
 
 
 def test_neuron_by_hand():
-    grads = user('answers.stage04', 'grads')
+    grads = user('answers.neuron', 'grads')
     exp = expected()
     for k in NODES:
         if grads.get(k) is None:

@@ -1,4 +1,4 @@
-# Stage 08: More operations
+# Stage 09: More operations
 
 **Watch:** 1:27:05 – 1:43:55 — https://www.youtube.com/watch?v=VMj-3S1tku0&t=5225s
 (breaking up a tanh, exercising with more operations; then the same thing in PyTorch)

@@ -1,4 +1,4 @@
-# Stage 04: A neuron, tanh, and backprop through it by hand
+# Stage 05: A neuron, tanh, and backprop through it by hand
 
 **Watch:** 52:52 – 1:09:02 — https://www.youtube.com/watch?v=VMj-3S1tku0&t=3172s
 (manual backpropagation example #2: a neuron)
@@ -20,6 +20,6 @@ x1w1x2w2 = x1w1 + x2w2
 n = x1w1x2w2 + b
 o = n.tanh()
 ```
-Fill `solution/answers/stage04.py` with `do/dnode` for every node. You may use `math.tanh` and
+Fill `solution/answers/neuron.py` with `do/dnode` for every node. You may use `math.tanh` and
 arithmetic, but not your engine. The key step is the local derivative of tanh:
 `d/dn tanh(n) = 1 - tanh(n)**2`.

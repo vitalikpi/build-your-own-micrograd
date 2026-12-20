@@ -1,4 +1,4 @@
-# Stage 03 — backprop by hand. See ./grad show 3
+# Stage 04 — backprop by hand. See stages/04-manual-backprop.md
 # dL/d<node> for every node:
 grads = {
     'L': None,

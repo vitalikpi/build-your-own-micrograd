@@ -22,8 +22,8 @@ pip install -r requirements.txt   # just pytest
 ./grad show
 ```
 
-That prints stage 01's instructions: which part of the video to watch (0:00–19:09) and what
-to write. The same instructions are in `stages/01-derivatives.md`; every stage has its file in
+That prints stage 01's instructions: which part of the video to watch (0:00–14:12) and what
+to write. The same instructions are in `stages/01-derivative.md`; every stage has its file in
 `stages/`.
 
 **3. Do the work.** Watch the segment, then write the code in the file the instructions name.
@@ -43,7 +43,7 @@ Fix and rerun until you see `PASS`.
 ./grad next
 ```
 
-That prints the next stage's instructions. Go back to step 3 and repeat until stage 12.
+That prints the next stage's instructions. Go back to step 3 and repeat until stage 13.
 If you lose track, `./grad status` shows where you are.
 
 ## Commands
@@ -59,11 +59,12 @@ If you lose track, `./grad status` shows where you are.
 ## Where your code goes
 
 ```
-solution/micrograd/numeric.py   stage 01
-solution/micrograd/engine.py    stages 02, 04-08, 11   (class Value)
-solution/micrograd/nn.py        stages 09, 11          (Neuron, Layer, MLP, Module)
-solution/micrograd/train.py     stages 10, 12
-solution/answers/stage0{3,4}.py hand-computed answers
+solution/micrograd/numeric.py          stages 01-02
+solution/micrograd/engine.py           stages 03, 05-09, 12   (class Value)
+solution/micrograd/nn.py               stages 10, 12          (Neuron, Layer, MLP, Module)
+solution/micrograd/train.py            stages 11, 13
+solution/answers/manual_backprop.py    stage 04 (by hand)
+solution/answers/neuron.py             stage 05 (by hand)
 ```
 
 ## How grading works
@@ -75,7 +76,7 @@ solution/answers/stage0{3,4}.py hand-computed answers
   `grader/reference/`, then compares `.data` and `.grad` of every node with a 1e-6 relative
   tolerance. On a failure it prints the graph and a finite-difference estimate of the
   gradient.
-- Stages 03/04 check hand-computed answers without revealing them. Stage 12 checks only
+- Stages 04/05 check hand-computed answers without revealing them. Stage 13 checks only
   held-out accuracy, so any training approach that works passes.
 - The reference implementation is in the repo. Reading it is spoiling yourself; that's up to you.
 
@@ -83,17 +84,18 @@ solution/answers/stage0{3,4}.py hand-computed answers
 
 | # | Watch | Build |
 |---|---|---|
-| 01 | 0:00–19:09 | numerical derivative and partials |
-| 02 | 19:09–32:10 | `Value`: `+`, `*`, graph bookkeeping |
-| 03 | 32:10–52:52 | backprop by hand + one optimization step |
-| 04 | 52:52–1:09:02 | `tanh` forward; a neuron by hand |
-| 05 | 1:09:02–1:17:32 | `_backward` per op |
-| 06 | 1:17:32–1:22:28 | `backward()` with topological sort |
-| 07 | 1:22:28–1:27:05 | gradient accumulation (node used twice) |
-| 08 | 1:27:05–1:43:55 | constants, `exp`, `**`, `/`, `-` |
-| 09 | 1:43:55–1:51:04, 1:57:56–2:01:12 | Neuron / Layer / MLP / parameters |
-| 10 | 1:51:04–1:57:56, 2:01:12–2:14:03 | loss + training loop |
-| 11 | 2:14:03–2:21:10 | `relu`, `Module`, the repo's `nn.py` |
-| 12 | 2:21:10–2:25:20 + demo.ipynb | train a moons classifier to ≥ 95% held-out accuracy |
+| 01 | 0:00–14:12 | numerical derivative, one input |
+| 02 | 14:12–19:09 | partial derivatives, several inputs |
+| 03 | 19:09–32:10 | `Value`: `+`, `*`, graph bookkeeping |
+| 04 | 32:10–52:52 | backprop by hand + one optimization step |
+| 05 | 52:52–1:09:02 | `tanh` forward; a neuron by hand |
+| 06 | 1:09:02–1:17:32 | `_backward` per op |
+| 07 | 1:17:32–1:22:28 | `backward()` with topological sort |
+| 08 | 1:22:28–1:27:05 | gradient accumulation (node used twice) |
+| 09 | 1:27:05–1:43:55 | constants, `exp`, `**`, `/`, `-` |
+| 10 | 1:43:55–1:51:04, 1:57:56–2:01:12 | Neuron / Layer / MLP / parameters |
+| 11 | 1:51:04–1:57:56, 2:01:12–2:14:03 | loss + training loop |
+| 12 | 2:14:03–2:21:10 | `relu`, `Module`, the repo's `nn.py` |
+| 13 | 2:21:10–2:25:20 + demo.ipynb | train a moons classifier to ≥ 95% held-out accuracy |
 
 Timestamps follow the video's chapter list.

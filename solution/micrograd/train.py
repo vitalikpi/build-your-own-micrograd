@@ -1,1 +1,1 @@
-# Stages 10, 12 — squared_error_loss, train_step, train_moons. See ./grad show 10
+# Stages 11, 13 — squared_error_loss, train_step, train_moons. See stages/11-training-loop.md

@@ -1,4 +1,4 @@
-# Stage 07: The bug when a node is used more than once
+# Stage 08: The bug when a node is used more than once
 
 **Watch:** 1:22:28 – 1:27:05 — https://www.youtube.com/watch?v=VMj-3S1tku0&t=4948s
 (fixing a backprop bug when one node is used multiple times)

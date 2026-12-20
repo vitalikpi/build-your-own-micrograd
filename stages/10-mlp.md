@@ -1,4 +1,4 @@
-# Stage 09: Neuron, Layer, MLP
+# Stage 10: Neuron, Layer, MLP
 
 **Watch:** 1:43:55 – 1:51:04 — https://www.youtube.com/watch?v=VMj-3S1tku0&t=6235s
 (building out a neural net library (multi-layer perceptron) in micrograd)

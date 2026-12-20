@@ -1,4 +1,4 @@
-# Stage 05: A `_backward` for each operation
+# Stage 06: A `_backward` for each operation
 
 **Watch:** 1:09:02 – 1:17:32 — https://www.youtube.com/watch?v=VMj-3S1tku0&t=4142s
 (implementing the backward function for each operation)

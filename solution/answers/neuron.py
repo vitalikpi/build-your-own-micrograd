@@ -1,4 +1,4 @@
-# Stage 04 — backprop through a neuron by hand. See ./grad show 4
+# Stage 05 — backprop through a neuron by hand. See stages/05-neuron-tanh.md
 import math
 
 # do/d<node> for every node:

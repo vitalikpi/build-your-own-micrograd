@@ -1,1 +1,1 @@
-# Stages 02-08, 11 — the Value class. Start at ./grad show 2
+# Stages 03-09, 12 — the Value class. Start at stages/03-value-forward.md
