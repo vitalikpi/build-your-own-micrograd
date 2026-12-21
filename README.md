@@ -13,7 +13,7 @@ watch a segment → implement the piece → `./grad test` → on a pass, you're 
 python3 -m venv .venv
 source .venv/bin/activate         # run this in every new terminal
 pip install -r requirements.txt   # just pytest
-./grad install-hook               # optional: run ./grad test after every commit
+./grad install-hook               # optional: run ./grad test on every commit, and commit your progress with it
 ```
 
 **2. Read your first task:**
@@ -39,6 +39,28 @@ Fix and rerun until you see `PASS`. A pass moves you to the next stage automatic
 tells you which segment to watch and which file has the instructions. Go back to step 3 and
 repeat until stage 13. If you lose track, `./grad status` shows where you are.
 
+## Your progress page
+
+The repo includes a web page (`index.html`) that shows your current stage like a course
+site: the video segment embedded (it stops at the end of the segment), the task, the tests,
+hints you can open when stuck, and every stage with when you passed it.
+
+**Locally:** `./grad site` opens it in your browser, straight from your files.
+
+**On GitHub Pages** (free for public repos):
+1. Push this repo to GitHub.
+2. Settings → Pages → Source: **Deploy from a branch**, branch `main`, folder `/ (root)`.
+3. Open `https://<you>.github.io/<repo>/`.
+
+After that the loop is: `./grad test` passes → commit and push (your progress is in
+`.grad/state.json`) → refresh the page, and it opens your next stage.
+
+The page reads your progress from three places at once and uses the furthest one: GitHub's
+API (updates within seconds of a push), raw.githubusercontent.com (can lag a few minutes),
+and the Pages copy (updates once Pages redeploys, about a minute). So it's current right
+after a push, even before Pages finishes deploying. The `.nojekyll` file makes Pages serve
+`.grad/`, which it would otherwise skip.
+
 ## Commands
 
 | | |
@@ -47,6 +69,8 @@ repeat until stage 13. If you lose track, `./grad status` shows where you are.
 | `./grad show [N]` | stage instructions (current, or stage N) |
 | `./grad test` | run stages 1..current (earlier stages must keep passing); a pass unlocks the next stage |
 | `./grad test N` | run one stage |
+| `./grad site` | open your progress page locally |
+| `./grad install-hook` | run `./grad test` before every commit and include your progress in it (never blocks the commit) |
 
 ## Where your code goes
 

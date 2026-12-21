@@ -1,0 +1,67 @@
+[
+  {
+    "num": 1,
+    "slug": "01-derivative",
+    "title": "Stage 01: Derivative of a function with one input"
+  },
+  {
+    "num": 2,
+    "slug": "02-partials",
+    "title": "Stage 02: Derivatives of a function with multiple inputs"
+  },
+  {
+    "num": 3,
+    "slug": "03-value-forward",
+    "title": "Stage 03: The Value object (forward pass)"
+  },
+  {
+    "num": 4,
+    "slug": "04-manual-backprop",
+    "title": "Stage 04: Backpropagation by hand"
+  },
+  {
+    "num": 5,
+    "slug": "05-neuron-tanh",
+    "title": "Stage 05: A neuron, tanh, and backprop through it by hand"
+  },
+  {
+    "num": 6,
+    "slug": "06-local-backward",
+    "title": "Stage 06: A `_backward` for each operation"
+  },
+  {
+    "num": 7,
+    "slug": "07-backward",
+    "title": "Stage 07: `backward()` for a whole graph"
+  },
+  {
+    "num": 8,
+    "slug": "08-grad-accumulation",
+    "title": "Stage 08: The bug when a node is used more than once"
+  },
+  {
+    "num": 9,
+    "slug": "09-more-ops",
+    "title": "Stage 09: More operations"
+  },
+  {
+    "num": 10,
+    "slug": "10-mlp",
+    "title": "Stage 10: Neuron, Layer, MLP"
+  },
+  {
+    "num": 11,
+    "slug": "11-training-loop",
+    "title": "Stage 11: Loss and the training loop"
+  },
+  {
+    "num": 12,
+    "slug": "12-relu-module",
+    "title": "Stage 12: ReLU and the repo's `nn.py`"
+  },
+  {
+    "num": 13,
+    "slug": "13-moons",
+    "title": "Stage 13: Final boss — classify the moons"
+  }
+]

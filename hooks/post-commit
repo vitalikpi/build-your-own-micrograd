@@ -1,4 +1,0 @@
-#!/bin/sh
-# Installed by `./grad install-hook`. Reports test results after each commit; never blocks it.
-cd "$(git rev-parse --show-toplevel)" && ./grad test
-exit 0
