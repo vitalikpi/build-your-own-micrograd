@@ -22,5 +22,7 @@ can tell.
 - random quadratics
 
 ## Why
-You'll use this later as a sanity check: a gradient computed by backprop should match a
-slope computed by nudging the input.
+The slope tells you which way to move `x` to make `f(x)` go up or down, and how fast it
+changes. Everything later in the course is about getting these slopes, for much bigger
+functions. Nudging the input and measuring is the simplest way to get one, and you'll use it
+to check the faster method you build later.
