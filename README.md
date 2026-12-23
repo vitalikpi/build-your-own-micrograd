@@ -43,7 +43,7 @@ repeat until stage 13. If you lose track, `./grad status` shows where you are.
 
 The repo includes a web page (`index.html`) that shows your current stage like a course
 site: the video segment embedded (it stops at the end of the segment), the task, the tests,
-hints you can open when stuck, and every stage with when you passed it.
+hints you can open when stuck, and which stages you've finished.
 
 **Locally:** `./grad site` opens it in your browser, straight from your files.
 
@@ -53,7 +53,8 @@ hints you can open when stuck, and every stage with when you passed it.
 3. Open `https://<you>.github.io/<repo>/`.
 
 After that the loop is: `./grad test` passes → commit and push (your progress is in
-`.grad/state.json`) → refresh the page, and it opens your next stage.
+`.grad/state.json`, just `{"stage": N}`) → click **Next** on the page, and it re-checks your
+progress and opens the next stage.
 
 The page reads your progress from three places at once and uses the furthest one: GitHub's
 API (updates within seconds of a push), raw.githubusercontent.com (can lag a few minutes),

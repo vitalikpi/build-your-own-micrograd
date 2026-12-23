@@ -38,13 +38,12 @@ def stage_watch(path):
 
 
 def load():
-    """Progress: {"stage": current, "passed": {stage: first-pass time}, "last_run": {...}}."""
+    """Progress: {"stage": current}. One past the last stage means every stage has passed."""
     try:
         data = json.loads(STATE_FILE.read_text())
     except (OSError, ValueError):
         data = {}
     data.setdefault('stage', 1)
-    data.setdefault('passed', {})
     return data
 
 

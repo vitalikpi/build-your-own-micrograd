@@ -96,40 +96,29 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const pad = (n) => String(n).padStart(2, '0');
 
-  function ago(iso) {
-    if (!iso) return '';
-    const diff = (new Date(iso) - Date.now()) / 1000;
-    const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
-    const steps = [[60, 'second'], [60, 'minute'], [24, 'hour'], [7, 'day'], [4.35, 'week'], [12, 'month'], [Infinity, 'year']];
-    let v = diff;
-    for (const [n, unit] of steps) {
-      if (Math.abs(v) < n) return rtf.format(Math.round(v), unit);
-      v /= n;
-    }
-  }
-
   function duration(segments) {
     const s = segments.reduce((a, g) => a + g.end - g.start, 0);
     return s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min` : `${Math.round(s / 60)} min`;
   }
 
   // ---------- app state ----------
-  const app = { stages: [], state: { stage: 1, passed: {} }, source: null, cache: new Map() };
+  // state.stage is the stage you're on; one past the last stage means everything has passed.
+  const app = { stages: [], state: { stage: 1 }, source: null, cache: new Map() };
   let renderSeq = 0;
 
   // Progress only moves forward, so a stale fetch never replaces newer state.
   function applyProgress(progress) {
     const next = progress.best?.state;
     if (next && next.stage >= app.state.stage) {
-      app.state = { passed: {}, ...next };
+      app.state = { ...next };
     }
-    app.state.stage = Math.min(Math.max(1, app.state.stage), app.stages.length);
+    app.state.stage = Math.min(Math.max(1, app.state.stage), app.stages.length + 1);
     showSource(progress);
     celebrate();
   }
 
-  const statusOf = (num) => num < app.state.stage || (num === app.state.stage && app.state.passed[String(num)])
-    ? 'done' : num === app.state.stage ? 'current' : 'locked';
+  const statusOf = (num) => num < app.state.stage ? 'done' : num === app.state.stage ? 'current' : 'locked';
+  const currentNum = () => Math.min(app.state.stage, app.stages.length);
 
   async function stageMd(stage) {
     if (!app.cache.has(stage.slug)) {
@@ -152,8 +141,7 @@
     $('#stage-list').innerHTML = app.stages.map((s) => {
       const st = statusOf(s.num);
       const name = s.title.replace(/^Stage \d+:\s*/, '');
-      const passed = app.state.passed[String(s.num)];
-      const meta = st === 'done' ? (passed ? `Completed ${ago(passed)}` : 'Completed')
+      const meta = st === 'done' ? 'Completed'
         : st === 'current' ? 'In progress' : 'Locked';
       const dot = st === 'done' ? ICONS.check : st === 'locked' ? ICONS.lock : pad(s.num);
       return `<li class="stage-item ${st}${s.num === activeNum ? ' active' : ''}">
@@ -182,27 +170,10 @@
   const embed = (g) => `https://www.youtube-nocookie.com/embed/${VIDEO}?start=${g.start}&end=${g.end}&rel=0&modestbranding=1`;
   const caption = (g) => `<strong>${g.from} – ${g.to}</strong>${g.caption ? ` · ${esc(g.caption)}` : ''} · stops automatically at ${g.to}`;
 
-  function lastRunBanner(num, st) {
-    const run = app.state.last_run;
-    if (!run || st === 'locked') return '';
-    if (run.ok === false && run.failed_stage === num) {
-      return `<div class="banner fail"><span class="icon">${ICONS.x}</span><div>
-        <div class="banner-title">Tests failing in this stage</div>
-        <div class="banner-sub">Last run ${ago(run.at)}</div>
-        ${run.error ? `<pre>${esc(run.error)}</pre>` : ''}</div></div>`;
-    }
-    if (run.ok === false && st === 'current' && run.failed_stage && run.failed_stage < num) {
-      return `<div class="banner fail"><span class="icon">${ICONS.x}</span><div>
-        <div class="banner-title">Stage ${pad(run.failed_stage)} broke</div>
-        <div class="banner-sub">A change made an earlier stage fail · last run ${ago(run.at)}</div>
-        ${run.error ? `<pre>${esc(run.error)}</pre>` : ''}</div></div>`;
-    }
-    if (st === 'done' && app.state.passed[String(num)]) {
-      return `<div class="banner ok"><span class="icon">${ICONS.check}</span><div>
-        <div class="banner-title">Stage complete</div>
-        <div class="banner-sub">Passed ${ago(app.state.passed[String(num)])}</div></div></div>`;
-    }
-    return '';
+  function doneBanner(st) {
+    if (st !== 'done') return '';
+    return `<div class="banner ok"><span class="icon">${ICONS.check}</span><div>
+      <div class="banner-title">Stage complete</div></div></div>`;
   }
 
   function cmd(text) {
@@ -280,7 +251,7 @@
     content.innerHTML = `
       ${eyebrow}
       <h1 class="stage-title">${inline(s.title)}</h1>
-      ${lastRunBanner(stage.num, st)}
+      ${doneBanner(st)}
       ${videoCard(s.segments)}
       ${s.intro ? `<div class="md" style="margin:0 4px 20px;color:var(--muted)">${mdToHtml(s.intro)}</div>` : ''}
       ${task ? `<section class="card"><div class="card-head"><span class="icon blue">${ICONS.code}</span>Your task</div><div class="card-body md">${mdToHtml(task.body)}</div></section>` : ''}
@@ -312,7 +283,7 @@
   // ---------- routing ----------
   function route() {
     const m = location.hash.match(/^#\/stage\/(\d+)/);
-    const num = m ? Number(m[1]) : app.state.stage;
+    const num = m ? Number(m[1]) : currentNum();
     closeMenu();
     renderStage(num);
   }
@@ -322,10 +293,9 @@
     const key = `mgc:seen:${location.host}${location.pathname}`;
     const seen = Number(store.get(key) || 0);
     const cur = app.state.stage;
-    const allDone = app.state.passed[String(app.stages.length)];
-    const reached = allDone ? app.stages.length + 1 : cur;
-    if (seen && reached > seen) {
-      const msg = allDone && seen <= app.stages.length
+    const allDone = cur > app.stages.length;
+    if (seen && cur > seen) {
+      const msg = allDone
         ? 'All stages complete. You built micrograd! 🎉'
         : `Stage ${pad(cur - 1)} complete. On to stage ${pad(cur)}!`;
       toast(msg);
@@ -335,7 +305,7 @@
         confetti({ ...opts, origin: { x: 0.75, y: 0.75 }, angle: 120 });
       }
     }
-    store.set(key, String(reached));
+    store.set(key, String(cur));
   }
 
   function toast(text) {
