@@ -1,4 +1,4 @@
-# karpathy-crafters: build micrograd, one stage at a time
+# build-your-own-micrograd: build micrograd, one stage at a time
 
 A CodeCrafters-style path through Andrej Karpathy's
 [micrograd lecture](https://www.youtube.com/watch?v=VMj-3S1tku0) and

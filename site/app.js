@@ -1,4 +1,4 @@
-// Progress page for karpathy-crafters. Static: reads stages/index.json, stages/*.md and the
+// Progress page for build-your-own-micrograd. Static: reads stages/index.json, stages/*.md and the
 // learner's .grad/state.json (written by `./grad test`, committed and pushed).
 (() => {
   const VIDEO = 'VMj-3S1tku0';
