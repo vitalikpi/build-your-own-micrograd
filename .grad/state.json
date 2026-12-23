@@ -1,1 +1,13 @@
-{"stage": 3}
+{
+  "stage": 4,
+  "passed": {
+    "3": "2026-12-23T10:45:51+00:00"
+  },
+  "last_run": {
+    "at": "2026-12-23T10:45:51+00:00",
+    "ok": true,
+    "stage": 3,
+    "failed_stage": null,
+    "error": ""
+  }
+}
