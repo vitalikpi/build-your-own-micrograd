@@ -403,7 +403,6 @@ details.hint .md { padding: 4px 22px 18px; }
 .pager a:hover { border-color: var(--accent); transform: translateY(-1px); }
 .pager a.next { text-align: right; margin-left: auto; }
 .pager small { display: block; color: var(--muted); font-size: 12px; }
-.pager a.locked { color: var(--faint); pointer-events: none; }
 
 .locked-view { text-align: center; padding: 60px 20px; color: var(--muted); }
 .locked-view .lock {
@@ -413,6 +412,7 @@ details.hint .md { padding: 4px 22px 18px; }
 }
 .locked-view .lock svg { width: 28px; height: 28px; }
 .locked-view h2 { color: var(--text); margin: 0 0 6px; }
+.locked-view .btn + .btn { margin-left: 8px; }
 
 .btn {
   display: inline-flex; align-items: center; gap: 8px;

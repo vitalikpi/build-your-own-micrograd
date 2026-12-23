@@ -115,6 +115,18 @@
 
   // ---------- app state ----------
   const app = { stages: [], state: { stage: 1, passed: {} }, source: null, cache: new Map() };
+  let renderSeq = 0;
+
+  // Progress only moves forward, so a stale fetch never replaces newer state.
+  function applyProgress(progress) {
+    const next = progress.best?.state;
+    if (next && next.stage >= app.state.stage) {
+      app.state = { passed: {}, ...next };
+    }
+    app.state.stage = Math.min(Math.max(1, app.state.stage), app.stages.length);
+    showSource(progress);
+    celebrate();
+  }
 
   const statusOf = (num) => num < app.state.stage || (num === app.state.stage && app.state.passed[String(num)])
     ? 'done' : num === app.state.stage ? 'current' : 'locked';
@@ -203,7 +215,7 @@
       <div class="card-body"><ol class="steps">
         <li><div class="step-body"><p>Write your code, then run the tests. A pass unlocks the next stage.</p>${cmd('./grad test')}</div></li>
         <li><div class="step-body"><p>Commit and push. Your progress (<code>.grad/state.json</code>) goes with it.</p>${cmd(`git add -A && git commit -m "stage ${pad(num)}" && git push`)}</div></li>
-        <li><div class="step-body"><p>Come back here and refresh. The page opens your next stage.</p></div></li>
+        <li><div class="step-body"><p>Come back here and click <strong>Next</strong>. The page re-checks your progress and opens the next stage.</p></div></li>
       </ol></div>
     </section>`;
   }
@@ -212,18 +224,28 @@
     const prev = app.stages.find((s) => s.num === num - 1);
     const next = app.stages.find((s) => s.num === num + 1);
     const link = (s, cls, label) => {
-      const locked = statusOf(s.num) === 'locked';
-      return `<a class="${cls}${locked ? ' locked' : ''}" href="#/stage/${pad(s.num)}"><small>${label}${locked ? ' · locked' : ''}</small>${inline(s.title.replace(/^Stage \d+:\s*/, ''))}</a>`;
+      return `<a class="${cls}" href="#/stage/${pad(s.num)}"><small>${label}</small>${inline(s.title.replace(/^Stage \d+:\s*/, ''))}</a>`;
     };
     return `<div class="pager">${prev ? link(prev, 'prev', '← Previous') : '<span></span>'}${next ? link(next, 'next', 'Next →') : ''}</div>`;
   }
 
   async function renderStage(num) {
+    const seq = ++renderSeq;
     const stage = app.stages.find((s) => s.num === num) || app.stages[0];
-    const st = statusOf(stage.num);
+    let st = statusOf(stage.num);
     renderSidebar(stage.num);
     $('#topbar-title').textContent = `Stage ${pad(stage.num)} of ${app.stages.length}`;
     const content = $('#content');
+
+    // Looks locked: the page may be stale (you just passed a stage), so re-check first.
+    if (st === 'locked') {
+      content.innerHTML = `<h1 class="stage-title">${inline(stage.title.replace(/^Stage \d+:\s*/, ''))}</h1>
+        <div class="locked-view"><h2>Checking your progress…</h2></div>`;
+      applyProgress(await loadProgress());
+      if (seq !== renderSeq) return;
+      renderSidebar(stage.num);
+      st = statusOf(stage.num);
+    }
 
     const pill = st === 'done' ? `<span class="pill done">${ICONS.check}Completed</span>`
       : st === 'current' ? '<span class="pill current">Current stage</span>'
@@ -234,7 +256,9 @@
       content.innerHTML = `${eyebrow}<h1 class="stage-title">${inline(stage.title.replace(/^Stage \d+:\s*/, ''))}</h1>
         <div class="locked-view"><div class="lock">${ICONS.lock}</div>
         <h2>Not unlocked yet</h2><p>Finish stage ${pad(app.state.stage)} first. Each stage builds on the one before.</p>
-        <p><a class="btn" href="#/stage/${pad(app.state.stage)}">Go to stage ${pad(app.state.stage)}</a></p></div>${pager(stage.num)}`;
+        <p><a class="btn" href="#/stage/${pad(app.state.stage)}">Go to stage ${pad(app.state.stage)}</a>
+        <button class="btn" id="recheck">Check again</button></p></div>${pager(stage.num)}`;
+      $('#recheck').addEventListener('click', () => renderStage(stage.num));
       animate(content);
       return;
     }
@@ -243,9 +267,11 @@
     try {
       md = await stageMd(stage);
     } catch (e) {
+      if (seq !== renderSeq) return;
       content.innerHTML = `<div class="banner fail"><span class="icon">${ICONS.x}</span><div><div class="banner-title">Couldn't load this stage</div><div class="banner-sub">${esc(e.message)}</div></div></div>`;
       return;
     }
+    if (seq !== renderSeq) return;
     const s = parseStage(md);
     const task = s.sections.find((x) => /^task/i.test(x.heading));
     const checks = s.sections.find((x) => /^checks?$/i.test(x.heading));
@@ -363,10 +389,7 @@
         loadProgress(),
       ]);
       app.stages = stages;
-      if (progress.best) app.state = { passed: {}, ...progress.best.state };
-      app.state.stage = Math.min(Math.max(1, app.state.stage), stages.length);
-      showSource(progress);
-      celebrate();
+      applyProgress(progress);
       window.addEventListener('hashchange', route);
       route();
     } catch (e) {
