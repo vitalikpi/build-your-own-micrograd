@@ -13,6 +13,8 @@
     bulb: '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
     rocket: '<svg viewBox="0 0 24 24"><path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2M9 13l2 2M14.5 4.5C17 2 21 3 21 3s1 4-1.5 6.5L13 16l-5-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
     x: '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+    github: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>',
+    terminal: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 9l3 3-3 3M13 15h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   };
 
@@ -23,6 +25,9 @@
   };
 
   // ---------- where am I? ----------
+  // The repo the clone command points at when the page isn't served from someone's GitHub Pages.
+  const UPSTREAM = { owner: 'vitalikpi', repo: 'build-your-own-micrograd' };
+
   function githubRepo() {
     const host = location.hostname;
     if (!host.endsWith('.github.io')) return null;
@@ -138,7 +143,12 @@
     $('#progress-pct').textContent = `${Math.round((done / total) * 100)}%`;
     $('#progress-fill').style.width = `${(done / total) * 100}%`;
 
-    $('#stage-list').innerHTML = app.stages.map((s) => {
+    const start = app.state.stage > 1 ? 'done' : '';
+    $('#stage-list').innerHTML = `<li class="stage-item start ${start}${activeNum === 0 ? ' active' : ''}">
+        <a href="#/stage/00">
+          <span class="stage-dot">${start ? ICONS.check : '00'}</span>
+          <span class="stage-text"><span class="stage-name">Get started</span><span class="stage-meta">Fork, clone, test</span></span>
+        </a></li>` + app.stages.map((s) => {
       const st = statusOf(s.num);
       const name = s.title.replace(/^Stage \d+:\s*/, '');
       const meta = st === 'done' ? 'Completed'
@@ -192,7 +202,7 @@
   }
 
   function pager(num) {
-    const prev = app.stages.find((s) => s.num === num - 1);
+    const prev = num === 1 ? START : app.stages.find((s) => s.num === num - 1);
     const next = app.stages.find((s) => s.num === num + 1);
     const link = (s, cls, label) => {
       return `<a class="${cls}" href="#/stage/${pad(s.num)}"><small>${label}</small>${inline(s.title.replace(/^Stage \d+:\s*/, ''))}</a>`;
@@ -273,6 +283,58 @@
     animate(content);
   }
 
+  // ---------- stage 00: the landing page ----------
+  const START = { num: 0, title: 'Get started' };
+
+  function renderStart() {
+    ++renderSeq;
+    renderSidebar(0);
+    $('#topbar-title').textContent = 'Get started';
+    const { owner, repo } = githubRepo() || UPSTREAM;
+    const url = `https://github.com/${owner}/${repo}`;
+    const started = app.state.stage > 1;
+    const content = $('#content');
+    content.innerHTML = `
+      <section class="hero">
+        <div class="eyebrow"><span>Stage 00</span><span class="pill current">Start here</span></div>
+        <h1 class="hero-title">Build micrograd from scratch</h1>
+        <p class="hero-lede">A tiny autograd engine and a neural net, one stage at a time, alongside Andrej Karpathy.</p>
+        <div class="hero-cta">
+          <a class="btn" href="#/stage/${pad(currentNum())}">${started ? `Continue with stage ${pad(currentNum())}` : 'Start stage 01'} →</a>
+          <a class="btn ghost" href="${url}" target="_blank" rel="noopener">${ICONS.github}View on GitHub</a>
+        </div>
+        <ul class="hero-stats">
+          <li><strong>${app.stages.length}</strong><span>stages</span></li>
+          <li><strong>2½ h</strong><span>of lecture</span></li>
+          <li><strong>~200</strong><span>lines of Python you write</span></li>
+          <li><strong>1</strong><span>dependency: pytest</span></li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><span class="icon violet">${ICONS.play}</span>How each stage works</div>
+        <div class="card-body"><ul class="how">
+          <li><span class="icon violet">${ICONS.play}</span><div><strong>Watch</strong><p>Karpathy builds it in the lecture.</p></div></li>
+          <li><span class="icon blue">${ICONS.code}</span><div><strong>Build</strong><p>You write it yourself.</p></div></li>
+          <li><span class="icon green">${ICONS.flask}</span><div><strong>Test</strong><p><code>./grad test</code> unlocks the next stage.</p></div></li>
+        </ul></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><span class="icon blue">${ICONS.terminal}</span>Do it yourself</div>
+        <div class="card-body"><ol class="steps">
+          <li><div class="step-body"><p><strong>Fork it.</strong> Your fork gets your own progress page.</p>
+            <a class="btn ghost" href="${url}/fork" target="_blank" rel="noopener">${ICONS.github}Fork on GitHub</a></div></li>
+          <li><div class="step-body"><p><strong>Clone it.</strong> Put your GitHub username in place of <code>&lt;you&gt;</code>.</p>
+            ${cmd(`git clone https://github.com/<you>/${repo}.git && cd ${repo}`)}</div></li>
+          <li><div class="step-body"><p><strong>Test it.</strong> Stage 01 fails until you write it.</p>
+            ${cmd('pip install pytest && ./grad test')}</div></li>
+        </ol></div>
+      </section>
+      ${pager(0)}`;
+    animate(content);
+  }
+
   function animate(el) {
     el.classList.remove('enter');
     void el.offsetWidth;
@@ -283,9 +345,11 @@
   // ---------- routing ----------
   function route() {
     const m = location.hash.match(/^#\/stage\/(\d+)/);
-    const num = m ? Number(m[1]) : currentNum();
+    // with no stage in the URL, newcomers land on the intro and everyone else on their stage
+    const num = m ? Number(m[1]) : app.state.stage > 1 ? currentNum() : 0;
     closeMenu();
-    renderStage(num);
+    if (num === 0) renderStart();
+    else renderStage(num);
   }
 
   // ---------- celebration ----------

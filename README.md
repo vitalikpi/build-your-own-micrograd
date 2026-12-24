@@ -41,9 +41,10 @@ repeat until stage 13. If you lose track, `./grad status` shows where you are.
 
 ## Your progress page
 
-The repo includes a web page (`index.html`) that shows your current stage like a course
-site: the video segment embedded (it stops at the end of the segment), the task, the tests,
-hints you can open when stuck, and which stages you've finished.
+The repo includes a web page (`index.html`) that starts with a short intro and the setup
+steps (stage 00), then shows your current stage like a course site: the video segment
+embedded (it stops at the end of the segment), the task, the tests, hints you can open when
+stuck, and which stages you've finished.
 
 **Locally:** `./grad site` opens it in your browser, straight from your files.
 
