@@ -10,10 +10,12 @@ Add `Value.tanh()` to `solution/micrograd/engine.py`. For now it's forward only:
 `.data` is `tanh(self.data)`, `_prev` is `{self}`, and `_op` is `'tanh'`.
 
 ### Part 2: backprop through a neuron by hand
-```
-x1 = 1.5     x2 = -1.0        # inputs
-w1 = -0.8    w2 = 0.6         # weights
-b  = 0.9                      # bias
+```graph
+x1 = 1.5      # inputs
+x2 = -1.0
+w1 = -0.8     # weights
+w2 = 0.6
+b  = 0.9      # bias
 x1w1 = x1 * w1
 x2w2 = x2 * w2
 x1w1x2w2 = x1w1 + x2w2

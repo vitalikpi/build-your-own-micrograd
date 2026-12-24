@@ -197,13 +197,19 @@
   }
 
   // ---------- expression graphs: a ```graph block in a stage is drawn as a diagram ----------
-  // Lines are `a = 1.5` (a leaf) or `e = a * b`. Laid out left to right like the video's
+  // Lines are `a = 1.5` (a leaf), `e = a * b`, `d = e + c` or `o = n.tanh()`; `#` starts a comment. Laid out left to right like the video's
   // draw_dot: each node shows its value and a "grad ?" for the learner to work out.
   function graphSvg(src) {
     const nodes = new Map();
-    for (const line of src.split('\n').map((l) => l.trim()).filter(Boolean)) {
+    for (const line of src.split('\n').map((l) => l.replace(/#.*/, '').trim()).filter(Boolean)) {
       let m = line.match(/^(\w+)\s*=\s*(-?[\d.]+)$/);
       if (m) { nodes.set(m[1], { name: m[1], data: Number(m[2]), kids: [] }); continue; }
+      m = line.match(/^(\w+)\s*=\s*(\w+)\.tanh\(\)$/);
+      if (m && nodes.has(m[2])) {
+        const k = nodes.get(m[2]);
+        nodes.set(m[1], { name: m[1], op: 'tanh', kids: [k], data: Math.tanh(k.data) });
+        continue;
+      }
       m = line.match(/^(\w+)\s*=\s*(\w+)\s*([+*])\s*(\w+)$/);
       if (!m || !nodes.has(m[2]) || !nodes.has(m[4])) return null;
       const [x, y] = [nodes.get(m[2]), nodes.get(m[4])];
@@ -221,7 +227,7 @@
     // rows: leaves in the order the output reaches them, each result between its inputs
     let row = 0;
     const place = (n) => {
-      if (n.y == null) n.y = n.op ? (place(n.kids[0]) + place(n.kids[1])) / 2 : row++;
+      if (n.y == null) n.y = n.op ? n.kids.reduce((sum, k) => sum + place(k), 0) / n.kids.length : row++;
       return n.y;
     };
     for (let i = all.length - 1; i >= 0; i--) place(all[i]);
@@ -245,7 +251,7 @@
           edges += `<path d="M${sx},${sy} C${mx},${sy} ${mx},${cy} ${cx - R},${cy}"/>`;
         }
         edges += `<path d="M${cx + R},${cy} L${x(n)},${cy}"/>`;
-        ops += `<circle cx="${cx}" cy="${cy}" r="${R}"/><text x="${cx}" y="${cy + 5}">${n.op}</text>`;
+        ops += `<circle cx="${cx}" cy="${cy}" r="${R}"/><text x="${cx}" y="${cy + 5}"${n.op.length > 1 ? ' class="dag-word"' : ''}>${n.op}</text>`;
       }
       boxes += `<g transform="translate(${x(n)},${y(n)})"><rect width="${BW}" height="${BH}" rx="8"/>
         <text class="dag-name" x="${BW / 2}" y="18">${esc(n.name)}</text><line x1="0" x2="${BW}" y1="26" y2="26"/>

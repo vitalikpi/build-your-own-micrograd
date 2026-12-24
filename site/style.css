@@ -329,6 +329,7 @@ h1.stage-title code { font-size: .85em; }
 .dag-edges path { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
 .dag-ops circle { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
 .dag-ops text { fill: var(--accent-text); text-anchor: middle; font-size: 15px; font-weight: 600; }
+.dag-ops text.dag-word { font-size: 10px; }
 .dag-boxes rect { fill: var(--card-2); stroke: var(--border-strong); stroke-width: 1.5; }
 .dag-boxes line { stroke: var(--border); }
 .dag-boxes text { fill: var(--muted); }
