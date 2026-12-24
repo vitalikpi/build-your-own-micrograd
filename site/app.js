@@ -15,6 +15,9 @@
     x: '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
     github: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>',
     terminal: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 9l3 3-3 3M13 15h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    award: '<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 13.9L7 22l5-3 5 3-1.5-8.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    history: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    linkedin: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>',
     copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   };
 
@@ -159,7 +162,14 @@
           <span class="stage-dot">${dot}</span>
           <span class="stage-text"><span class="stage-name">${inline(name)}</span><span class="stage-meta">${meta}</span></span>
         </a></li>`;
-    }).join('');
+    }).join('') + (() => {
+      const st = allDone() ? 'done' : 'locked';
+      return `<li class="stage-item cert-item ${st}${activeNum === CERT.num ? ' active' : ''}">
+        <a href="${CERT.href}">
+          <span class="stage-dot">${ICONS.award}</span>
+          <span class="stage-text"><span class="stage-name">Certificate</span><span class="stage-meta">${st === 'done' ? 'Earned' : 'After stage 13'}</span></span>
+        </a></li>`;
+    })();
   }
 
   // ---------- stage page ----------
@@ -203,9 +213,9 @@
 
   function pager(num) {
     const prev = num === 1 ? START : app.stages.find((s) => s.num === num - 1);
-    const next = app.stages.find((s) => s.num === num + 1);
+    const next = num === app.stages.length ? CERT : app.stages.find((s) => s.num === num + 1);
     const link = (s, cls, label) => {
-      return `<a class="${cls}" href="#/stage/${pad(s.num)}"><small>${label}</small>${inline(s.title.replace(/^Stage \d+:\s*/, ''))}</a>`;
+      return `<a class="${cls}" href="${s.href || `#/stage/${pad(s.num)}`}"><small>${label}</small>${inline(s.title.replace(/^Stage \d+:\s*/, ''))}</a>`;
     };
     return `<div class="pager">${prev ? link(prev, 'prev', '← Previous') : '<span></span>'}${next ? link(next, 'next', 'Next →') : ''}</div>`;
   }
@@ -335,6 +345,112 @@
     animate(content);
   }
 
+  // ---------- certificate: what a finished fork shows at its front door ----------
+  const CERT = { num: -1, title: 'Your certificate', href: '#/certificate' };
+  const allDone = () => app.state.stage > app.stages.length;
+  const day = (iso) => new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+
+  // Who finished and how: name, completion date, and their own commits to solution/.
+  // Everything here is public GitHub data, and every piece is optional.
+  async function certFacts(gh) {
+    const api = `https://api.github.com/repos/${gh.owner}/${gh.repo}`;
+    const [user, info, last, mine] = await Promise.allSettled([
+      fetchJSON(`https://api.github.com/users/${gh.owner}`),
+      fetchJSON(api),
+      fetchJSON(`${api}/commits?path=.grad/state.json&per_page=1`),
+      fetchJSON(`${api}/commits?path=solution&author=${gh.owner}&per_page=100`),
+    ]);
+    const ok = (r) => (r.status === 'fulfilled' ? r.value : null);
+    const commits = ok(mine) || [];
+    return {
+      name: ok(user)?.name || gh.owner,
+      branch: ok(info)?.default_branch || 'HEAD',
+      finished: ok(last)?.[0]?.commit.committer.date,
+      count: commits.length,
+      capped: commits.length === 100,
+      first: commits.length ? commits[commits.length - 1].commit.author.date : null,
+      latest: commits.length ? commits[0].commit.author.date : null,
+    };
+  }
+
+  async function renderCertificate() {
+    const seq = ++renderSeq;
+    renderSidebar(CERT.num);
+    $('#topbar-title').textContent = 'Certificate';
+    const content = $('#content');
+
+    if (!allDone()) {
+      content.innerHTML = '<div class="locked-view"><h2>Checking your progress…</h2></div>';
+      applyProgress(await loadProgress());
+      if (seq !== renderSeq) return;
+      renderSidebar(CERT.num);
+    }
+    if (!allDone()) {
+      content.innerHTML = `<div class="locked-view"><div class="lock">${ICONS.award}</div>
+        <h2>Your certificate is waiting</h2><p>Pass all ${app.stages.length} stages and it shows up here, ready to share.</p>
+        <p><a class="btn" href="#/stage/${pad(currentNum())}">Go to stage ${pad(currentNum())}</a></p></div>`;
+      animate(content);
+      return;
+    }
+
+    const gh = githubRepo();
+    content.innerHTML = '<div class="loading"><div class="spinner"></div>Loading certificate…</div>';
+    const f = gh ? await certFacts(gh) : null;
+    if (seq !== renderSeq) return;
+
+    const repoUrl = gh && `https://github.com/${gh.owner}/${gh.repo}`;
+    const certUrl = `${location.origin}${location.pathname}#/certificate`;
+    const when = f?.finished ? new Date(f.finished) : new Date();
+    const days = f?.first ? Math.max(1, Math.round((new Date(f.latest) - new Date(f.first)) / 86400000) + 1) : 0;
+    const linkedinAdd = 'https://www.linkedin.com/profile/add?' + new URLSearchParams({
+      startTask: 'CERTIFICATION_NAME', name: 'Built micrograd from scratch', organizationName: 'build-your-own-micrograd',
+      issueYear: when.getFullYear(), issueMonth: when.getMonth() + 1, certUrl,
+    });
+    const file = (path) => `<a href="${repoUrl}/blob/${f.branch}/${path}" target="_blank" rel="noopener"><code>${path}</code></a>`;
+
+    content.innerHTML = `
+      <section class="cert">
+        ${gh ? `<img class="cert-avatar" src="https://github.com/${esc(gh.owner)}.png?size=160" alt="">` : `<div class="cert-avatar cert-seal">${ICONS.award}</div>`}
+        <div class="cert-kicker">Certificate of completion</div>
+        <h1 class="cert-name">${esc(f?.name || 'You')}</h1>
+        <p class="cert-what">built <strong>micrograd</strong> from scratch</p>
+        <p class="cert-detail">An autograd engine with backpropagation and a neural network trained on it,
+          written stage by stage alongside Andrej Karpathy's lecture. All ${app.stages.length} stages' tests pass.</p>
+        <div class="cert-foot">
+          <span>${f?.finished ? day(f.finished) : 'Completed'}</span>
+          ${gh ? `<a href="${repoUrl}" target="_blank" rel="noopener">${ICONS.github}github.com/${esc(gh.owner)}/${esc(gh.repo)}</a>` : ''}
+        </div>
+      </section>
+
+      ${gh ? `<section class="card">
+        <div class="card-head"><span class="icon blue">${ICONS.code}</span>See the work</div>
+        <div class="card-body"><ul class="how">
+          <li><span class="icon blue">${ICONS.code}</span><div><strong>The code</strong>
+            <p>${file('solution/micrograd/engine.py')} · ${file('solution/micrograd/nn.py')} · ${file('solution/micrograd/train.py')}</p></div></li>
+          <li><span class="icon violet">${ICONS.history}</span><div><strong>The journey</strong>
+            <p>${f.count ? `<a href="${repoUrl}/commits/${f.branch}/solution?author=${esc(gh.owner)}" target="_blank" rel="noopener">${f.count}${f.capped ? '+' : ''} commits over ${days} day${days === 1 ? '' : 's'}</a>, ${day(f.first)} to ${day(f.latest)}`
+              : `<a href="${repoUrl}/commits/${f.branch}" target="_blank" rel="noopener">Commit history</a>`}</p></div></li>
+        </ul></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><span class="icon green">${ICONS.rocket}</span>Share it</div>
+        <div class="card-body cert-share">
+          <a class="btn" href="${linkedinAdd}" target="_blank" rel="noopener">${ICONS.linkedin}Add to LinkedIn profile</a>
+          <a class="btn ghost" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(certUrl)}" target="_blank" rel="noopener">Share a post</a>
+          <button class="btn ghost copy-link" data-copy="${esc(certUrl)}">${ICONS.copy}Copy link</button>
+        </div>
+      </section>` : `<div class="banner info"><span class="icon">${ICONS.github}</span><div>
+        <div class="banner-title">This is a local preview</div>
+        <div class="banner-sub">On your fork's GitHub Pages, the certificate shows your name, links to your code and commit history, and LinkedIn buttons.</div></div></div>`}`;
+    const copyBtn = content.querySelector('.copy-link');
+    copyBtn?.addEventListener('click', () => navigator.clipboard?.writeText(copyBtn.dataset.copy).then(() => {
+      copyBtn.innerHTML = `${ICONS.check}Copied`;
+      setTimeout(() => { copyBtn.innerHTML = `${ICONS.copy}Copy link`; }, 1600);
+    }));
+    animate(content);
+  }
+
   function animate(el) {
     el.classList.remove('enter');
     void el.offsetWidth;
@@ -344,10 +460,12 @@
 
   // ---------- routing ----------
   function route() {
-    const m = location.hash.match(/^#\/stage\/(\d+)/);
-    // with no stage in the URL, newcomers land on the intro and everyone else on their stage
-    const num = m ? Number(m[1]) : app.state.stage > 1 ? currentNum() : 0;
     closeMenu();
+    // with no stage in the URL: newcomers land on the intro, finishers on their certificate,
+    // and everyone else on their current stage
+    if (location.hash.startsWith(CERT.href) || (!location.hash && allDone())) return renderCertificate();
+    const m = location.hash.match(/^#\/stage\/(\d+)/);
+    const num = m ? Number(m[1]) : app.state.stage > 1 ? currentNum() : 0;
     if (num === 0) renderStart();
     else renderStage(num);
   }

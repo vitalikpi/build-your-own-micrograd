@@ -46,6 +46,10 @@ steps (stage 00), then shows your current stage like a course site: the video se
 embedded (it stops at the end of the segment), the task, the tests, hints you can open when
 stuck, and which stages you've finished.
 
+When you pass stage 13, your page's front door becomes a **certificate**: your GitHub name and
+avatar, the completion date, links to your code and your own commit history, and buttons to add
+it to LinkedIn. Its link is `https://<you>.github.io/<repo>/#/certificate`.
+
 **Locally:** `./grad site` opens it in your browser, straight from your files.
 
 **On GitHub Pages** (free for public repos):
