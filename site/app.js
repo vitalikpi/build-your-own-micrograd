@@ -196,6 +196,66 @@
       <div class="banner-title">Stage complete</div></div></div>`;
   }
 
+  // ---------- expression graphs: a ```graph block in a stage is drawn as a diagram ----------
+  // Lines are `a = 1.5` (a leaf) or `e = a * b`. Laid out left to right like the video's
+  // draw_dot: each node shows its value and a "grad ?" for the learner to work out.
+  function graphSvg(src) {
+    const nodes = new Map();
+    for (const line of src.split('\n').map((l) => l.trim()).filter(Boolean)) {
+      let m = line.match(/^(\w+)\s*=\s*(-?[\d.]+)$/);
+      if (m) { nodes.set(m[1], { name: m[1], data: Number(m[2]), kids: [] }); continue; }
+      m = line.match(/^(\w+)\s*=\s*(\w+)\s*([+*])\s*(\w+)$/);
+      if (!m || !nodes.has(m[2]) || !nodes.has(m[4])) return null;
+      const [x, y] = [nodes.get(m[2]), nodes.get(m[4])];
+      nodes.set(m[1], { name: m[1], op: m[3], kids: [x, y], data: m[3] === '+' ? x.data + y.data : x.data * y.data });
+    }
+    const all = [...nodes.values()];
+    if (!all.some((n) => n.op)) return null;
+
+    // columns: a result sits one past its deepest input, a leaf just before its first use
+    all.forEach((n) => { n.col = n.op ? Math.max(...n.kids.map((k) => k.col)) + 1 : 0; });
+    all.filter((n) => !n.op).forEach((n) => {
+      const uses = all.filter((u) => u.kids.includes(n)).map((u) => u.col);
+      if (uses.length) n.col = Math.min(...uses) - 1;
+    });
+    // rows: leaves in the order the output reaches them, each result between its inputs
+    let row = 0;
+    const place = (n) => {
+      if (n.y == null) n.y = n.op ? (place(n.kids[0]) + place(n.kids[1])) / 2 : row++;
+      return n.y;
+    };
+    for (let i = all.length - 1; i >= 0; i--) place(all[i]);
+
+    const BW = 112, BH = 64, GAP = 76, RH = 80, PAD = 4, R = 15;
+    const x = (n) => PAD + n.col * (BW + GAP);
+    const y = (n) => PAD + n.y * RH;
+    const fmt = (v) => String(Number(v.toFixed(4)));
+    const cols = Math.max(...all.map((n) => n.col)) + 1;
+    const w = PAD * 2 + cols * BW + (cols - 1) * GAP;
+    const h = PAD * 2 + Math.max(...all.map((n) => n.y)) * RH + BH;
+
+    let edges = '', ops = '', boxes = '';
+    for (const n of all) {
+      const cy = y(n) + BH / 2;
+      if (n.op) {
+        const cx = x(n) - GAP / 2;
+        for (const k of n.kids) {
+          const [sx, sy] = [x(k) + BW, y(k) + BH / 2];
+          const mx = (sx + cx - R) / 2;
+          edges += `<path d="M${sx},${sy} C${mx},${sy} ${mx},${cy} ${cx - R},${cy}"/>`;
+        }
+        edges += `<path d="M${cx + R},${cy} L${x(n)},${cy}"/>`;
+        ops += `<circle cx="${cx}" cy="${cy}" r="${R}"/><text x="${cx}" y="${cy + 5}">${n.op}</text>`;
+      }
+      boxes += `<g transform="translate(${x(n)},${y(n)})"><rect width="${BW}" height="${BH}" rx="8"/>
+        <text class="dag-name" x="${BW / 2}" y="18">${esc(n.name)}</text><line x1="0" x2="${BW}" y1="26" y2="26"/>
+        <text x="10" y="43">data <tspan class="dag-num">${fmt(n.data)}</tspan></text>
+        <text x="10" y="58">grad <tspan class="dag-grad">?</tspan></text></g>`;
+    }
+    return `<svg class="dag" viewBox="0 0 ${w} ${h}" width="${w}" role="img" aria-label="Expression graph">
+      <g class="dag-edges">${edges}</g><g class="dag-ops">${ops}</g><g class="dag-boxes">${boxes}</g></svg>`;
+  }
+
   function cmd(text) {
     return `<div class="cmd"><code>${esc(text)}</code><button class="copy" data-copy="${esc(text)}">${ICONS.copy}Copy</button></div>`;
   }
@@ -281,7 +341,11 @@
       ${st === 'current' ? nextSteps(stage.num) : ''}
       ${pager(stage.num)}`;
 
-    content.querySelectorAll('pre code').forEach((el) => {
+    content.querySelectorAll('code.language-graph').forEach((el) => {
+      const svg = graphSvg(el.textContent);
+      if (svg) el.parentElement.insertAdjacentHTML('afterend', `<div class="dag-wrap">${svg}</div>`);
+    });
+    content.querySelectorAll('pre code:not(.language-graph)').forEach((el) => {
       if (window.hljs) hljs.highlightElement(el);
     });
     content.querySelectorAll('.video-tab').forEach((btn) => btn.addEventListener('click', () => {

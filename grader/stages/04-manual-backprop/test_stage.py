@@ -2,6 +2,17 @@ from helpers import close, fail, user
 
 NODES = ['L', 'd', 'f', 'e', 'c', 'a', 'b']
 
+# What to look at when a node's gradient is wrong: the rule at that node, never the value.
+HINTS = {
+    'L': 'how much does L change when you nudge L itself?',
+    'd': 'L = d * f, and a * multiplies the gradient from above by the other input',
+    'f': 'L = d * f, and a * multiplies the gradient from above by the other input',
+    'e': "d = e + c, and a + passes d's gradient through unchanged",
+    'c': "d = e + c, and a + passes d's gradient through unchanged",
+    'a': "e = a * b, so dL/da = dL/de * b",
+    'b': "e = a * b, so dL/db = dL/de * a",
+}
+
 
 def expected():
     a, b, c, f = 1.5, -4.0, 10.0, -2.0
@@ -19,7 +30,7 @@ def test_gradients_by_hand():
         if grads.get(k) is None:
             fail(f"grads['{k}'] is not filled in yet")
         if not close(grads[k], exp[k], abs_=1e-6):
-            fail(f"grads['{k}'] = {grads[k]!r} is wrong — redo the chain rule for {k}")
+            fail(f"grads['{k}'] = {grads[k]!r} is wrong. Hint: {HINTS[k]}")
 
 
 def test_one_step():
@@ -28,4 +39,6 @@ def test_one_step():
     if got is None:
         fail('L_after_step is not filled in yet')
     if not close(got, exp, abs_=1e-6):
-        fail(f'L_after_step = {got!r} is wrong — nudge each leaf by 0.01 * grad, then redo the forward pass')
+        hint = (' It should be a little higher than -8.0, the L before the step.'
+                if isinstance(got, (int, float)) and got <= -8.0 else '')
+        fail(f'L_after_step = {got!r} is wrong. Nudge each leaf by 0.01 * grad, then redo the forward pass.{hint}')

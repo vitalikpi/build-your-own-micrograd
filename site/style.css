@@ -323,6 +323,19 @@ h1.stage-title code { font-size: .85em; }
 .md th { background: var(--card-2); font-weight: 600; }
 .md blockquote { margin: 0 0 12px; padding: 4px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
 
+/* expression graph (```graph blocks) */
+.dag-wrap { margin: 0 0 14px; overflow-x: auto; }
+.dag { display: block; max-width: 100%; min-width: 600px; height: auto; margin: 0 auto; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12.5px; }
+.dag-edges path { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
+.dag-ops circle { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.dag-ops text { fill: var(--accent-text); text-anchor: middle; font-size: 15px; font-weight: 600; }
+.dag-boxes rect { fill: var(--card-2); stroke: var(--border-strong); stroke-width: 1.5; }
+.dag-boxes line { stroke: var(--border); }
+.dag-boxes text { fill: var(--muted); }
+.dag-boxes .dag-name { fill: var(--text); text-anchor: middle; font-weight: 600; font-size: 14px; }
+.dag-num { fill: var(--text); }
+.dag-grad { fill: var(--warning); font-weight: 600; }
+
 /* tests checklist */
 .checks ul { list-style: none; padding: 0; margin: 0; }
 .checks li { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--border); }
