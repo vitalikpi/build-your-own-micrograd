@@ -22,6 +22,9 @@ class Value:
         self._backward = lambda: None
 
     def __add__(self, other):
+        if not isinstance(other, Value):
+            other = Value(other)
+
         res = Value(self.data + other.data, (self, other), "+")
 
         def backward():
@@ -31,7 +34,18 @@ class Value:
         res._backward = backward
         return res
 
+    def __radd__(self, other):
+        return self + other
+
+    def __sub__(self, other):
+        return self + (-other)
+
+    def __rsub__(self, other):
+        return (-self) + other
+
     def __mul__(self, other):
+        if not isinstance(other, Value):
+            other = Value(other)
         res = Value(self.data * other.data, (self, other), "*")
 
         def backward():
@@ -42,12 +56,48 @@ class Value:
 
         return res
 
+    def __rmul__(self, other):
+        return self * other
+
+    def __truediv__(self, other):
+        return self * (other ** -1)
+
+    def __rtruediv__(self, other):
+        return other * (self ** -1)
+
+    def __neg__(self):
+        return self * -1
+
+    def __pow__(self, power, modulo=None):
+        if not isinstance(power, (int, float)):
+            raise RuntimeError("only int or float power allowed")
+
+        res = Value(self.data ** power, (self,), "pow")
+
+        def backward():
+            self.grad += power * (self.data ** (power - 1))  * res.grad
+
+        res._backward = backward
+
+        return res
+
+
     def tanh(self):
         data = (math.exp(2*self.data) - 1) / (math.exp(2*self.data) + 1)
         res = Value(data, (self,), "tanh")
 
         def backward():
             self.grad += (1 - data**2) * res.grad
+
+        res._backward = backward
+        return res
+
+    def exp(self):
+        data = math.exp(self.data)
+        res = Value(data, (self,), "exp")
+
+        def backward():
+            self.grad += data * res.grad
 
         res._backward = backward
         return res
