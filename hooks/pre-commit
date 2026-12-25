@@ -1,8 +1,0 @@
-#!/bin/sh
-# Installed by `./grad install-hook`. Runs the tests before each commit and adds your updated
-# progress (.grad/state.json) to that same commit, so your page shows it after a push.
-# Never blocks the commit.
-cd "$(git rev-parse --show-toplevel)" || exit 0
-./grad test
-git add .grad/state.json stages/index.json
-exit 0

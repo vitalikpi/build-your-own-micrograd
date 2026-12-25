@@ -5,3 +5,5 @@
 /httpRequests/
 # Per-machine settings: the Python interpreter (misc.xml) differs for every learner
 /misc.xml
+# PyCharm's auto-detected source roots, recreated on every machine
+/pySourceRootDetection.xml

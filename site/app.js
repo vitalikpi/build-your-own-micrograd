@@ -1,5 +1,5 @@
 // Progress page for build-your-own-micrograd. Static: reads stages/index.json, stages/*.md and the
-// learner's .grad/state.json (written by `./grad test`, committed and pushed).
+// learner's .grad/state.json (written by `./grad test`, pushed by `./grad submit`).
 (() => {
   const VIDEO = 'VMj-3S1tku0';
   const $ = (sel) => document.querySelector(sel);
@@ -270,8 +270,8 @@
     return `<section class="card">
       <div class="card-head"><span class="icon blue">${ICONS.rocket}</span>Next steps</div>
       <div class="card-body"><ol class="steps">
-        <li><div class="step-body"><p>Write your code, then run the tests. A pass unlocks the next stage.</p>${cmd('./grad test')}</div></li>
-        <li><div class="step-body"><p>Commit and push. Your progress (<code>.grad/state.json</code>) goes with it.</p>${cmd(`git add -A && git commit -m "stage ${pad(num)}" && git push`)}</div></li>
+        <li><div class="step-body"><p>Write your code and run the tests until they pass.</p>${cmd('./grad test')}</div></li>
+        <li><div class="step-body"><p>Submit: it tests, commits everything and pushes. A pass unlocks the next stage.</p>${cmd('./grad submit')}</div></li>
         <li><div class="step-body"><p>Come back here and click <strong>Next</strong>. The page re-checks your progress and opens the next stage.</p></div></li>
       </ol></div>
     </section>`;

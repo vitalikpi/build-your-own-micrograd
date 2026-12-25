@@ -2,7 +2,6 @@ import functools
 import http.server
 import os
 import re
-import shutil
 import subprocess
 import sys
 import webbrowser
@@ -16,8 +15,8 @@ USAGE = """usage: ./grad <command>
   test            run the tests for stages 1..current; if they pass, unlock the next stage
   test N          run the tests for stage N only
   test --all      run the tests for every stage
+  submit          run the tests, then commit everything and push (your progress goes with it)
   site            open your progress page locally (the same page GitHub Pages serves)
-  install-hook    run `./grad test` on every git commit and commit your progress with it
 """
 
 GREEN, RED, DIM, RESET = '\033[32m', '\033[31m', '\033[2m', '\033[0m'
@@ -107,8 +106,46 @@ def cmd_test(args):
         print('\nAll stages passed. You built micrograd.')
     if ok:
         url = page_url()
-        print(f'Your page:    {url}  (after you commit and push)' if url else 'Your page:    ./grad site')
+        print(f'Your page:    {url}  (after ./grad submit)' if url else 'Your page:    ./grad site')
     return 0 if ok else 1
+
+
+def git(*args):
+    return subprocess.run(['git', *args], cwd=state.ROOT, capture_output=True, text=True)
+
+
+def cmd_submit():
+    """Like `codecrafters submit`: test, then commit everything and push, pass or fail."""
+    last = state.stages()[-1][0]
+    cur = state.current()
+    code = cmd_test([])
+    print()
+    if cur > last:
+        msg = 'update after finishing'
+    else:
+        name = re.sub(r'^Stage \d+:\s*', '', state.stage_title(dict(state.stages())[cur]))
+        msg = f'Stage {cur:02d} {"passed" if state.current() > cur else "in progress"}: {name}'
+
+    git('add', '-A')
+    if git('diff', '--cached', '--quiet').returncode == 0:
+        print('Nothing new to commit.')
+    else:
+        proc = git('commit', '-q', '-m', msg)
+        if proc.returncode != 0:
+            print(f'{RED}git commit failed:{RESET}\n{(proc.stdout + proc.stderr).rstrip()}')
+            return 1
+        print(f'Committed:    {msg}')
+
+    if git('remote', 'get-url', 'origin').returncode != 0:
+        print('Not pushed:   no `origin` remote (fork the course on GitHub and clone your fork)')
+        return code
+    proc = git('push', '-q', '-u', 'origin', 'HEAD')
+    if proc.returncode != 0:
+        print(f'{RED}git push failed:{RESET}\n{proc.stderr.rstrip()}')
+        return 1
+    url = page_url()
+    print('Pushed.' + (f' Your page: {url}' if url else ''))
+    return code
 
 
 def cmd_site():
@@ -134,23 +171,6 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
 
-def cmd_install_hook():
-    root = state.ROOT
-    if not (root / '.git').is_dir():
-        subprocess.run(['git', 'init'], cwd=root, check=True)
-    hooks = root / '.git' / 'hooks'
-    # earlier versions installed a post-commit hook; it would run the tests a second time
-    old = hooks / 'post-commit'
-    if old.exists() and './grad install-hook' in old.read_text():
-        old.unlink()
-    dest = hooks / 'pre-commit'
-    shutil.copy(root / 'hooks' / 'pre-commit', dest)
-    dest.chmod(0o755)
-    print(f'Installed {dest.relative_to(root)}: every commit now runs ./grad test '
-          'and includes your progress (.grad/state.json).')
-    return 0
-
-
 def main(argv):
     if not argv or argv[0] in ('help', '-h', '--help'):
         print(USAGE)
@@ -163,9 +183,9 @@ def main(argv):
         return cmd_show(args) or 0
     if cmd == 'test':
         return cmd_test(args)
+    if cmd == 'submit':
+        return cmd_submit()
     if cmd == 'site':
         return cmd_site()
-    if cmd == 'install-hook':
-        return cmd_install_hook()
     print(f'unknown command: {cmd}\n\n{USAGE}')
     return 2

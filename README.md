@@ -3,7 +3,7 @@
 A CodeCrafters-style path through Andrej Karpathy's
 [micrograd lecture](https://www.youtube.com/watch?v=VMj-3S1tku0) and
 [repo](https://github.com/karpathy/micrograd). For each stage:
-watch a segment → implement the piece → `./grad test` → on a pass, you're on the next stage.
+watch a segment → implement the piece → `./grad test` → `./grad submit` → on a pass, you're on the next stage.
 
 ## Start here
 
@@ -13,7 +13,6 @@ watch a segment → implement the piece → `./grad test` → on a pass, you're 
 python3 -m venv .venv
 source .venv/bin/activate         # run this in every new terminal
 pip install -r requirements.txt   # just pytest
-./grad install-hook               # optional: run ./grad test on every commit, and commit your progress with it
 ```
 
 **2. Read your first task:**
@@ -36,14 +35,24 @@ For stage 01 that's `solution/micrograd/numeric.py`.
 ```
 
 Fix and rerun until you see `PASS`. A pass moves you to the next stage automatically and
-tells you which segment to watch and which file has the instructions. Go back to step 3 and
-repeat until stage 13. If you lose track, `./grad status` shows where you are.
+tells you which segment to watch and which file has the instructions.
+
+**5. Submit it:**
+
+```sh
+./grad submit
+```
+
+Like `codecrafters submit`: it runs the tests, commits everything and pushes, so your progress
+page and commit history stay current. Go back to step 3 and repeat until stage 13. If you lose
+track, `./grad status` shows where you are. Otherwise git is yours: commit, branch and
+rebase however you like.
 
 ## In PyCharm (recommended)
 
 1. **File → Open** this folder. When PyCharm offers to create a virtual environment from
    `requirements.txt`, accept it. That's the whole setup.
-2. Pick **grad test** (also **grad status**, **grad show**) in the run menu at the top right and
+2. Pick **grad test** (also **grad submit**, **grad status**, **grad show**) in the run menu at the top right and
    press ▶. It's the same as `./grad test` in a terminal.
 3. **To debug:** put a breakpoint in your code (`solution/micrograd/engine.py`), then run
    **grad test** with the bug icon instead of ▶. Or open a stage's tests
@@ -68,8 +77,8 @@ it to LinkedIn. Its link is `https://<you>.github.io/<repo>/#/certificate`.
 2. Settings → Pages → Source: **Deploy from a branch**, branch `main`, folder `/ (root)`.
 3. Open `https://<you>.github.io/<repo>/`.
 
-After that the loop is: `./grad test` passes → commit and push (your progress is in
-`.grad/state.json`, just `{"stage": N}`) → click **Next** on the page, and it re-checks your
+After that the loop is: `./grad test` passes → `./grad submit` (your progress is in
+`.grad/state.json`, just `{"stage": N}`, and goes with the push) → click **Next** on the page, and it re-checks your
 progress and opens the next stage.
 
 The page reads your progress from three places at once and uses the furthest one: GitHub's
@@ -86,8 +95,8 @@ after a push, even before Pages finishes deploying. The `.nojekyll` file makes P
 | `./grad show [N]` | stage instructions (current, or stage N) |
 | `./grad test` | run stages 1..current (earlier stages must keep passing); a pass unlocks the next stage |
 | `./grad test N` | run one stage |
+| `./grad submit` | run the tests, then commit everything and push |
 | `./grad site` | open your progress page locally |
-| `./grad install-hook` | run `./grad test` before every commit and include your progress in it (never blocks the commit) |
 
 ## Where your code goes
 
