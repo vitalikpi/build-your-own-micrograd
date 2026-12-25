@@ -25,8 +25,8 @@ class Value:
         res = Value(self.data + other.data, (self, other), "+")
 
         def backward():
-            other.grad = 1.0 * res.grad
-            self.grad = 1.0 * res.grad
+            other.grad += 1.0 * res.grad
+            self.grad += 1.0 * res.grad
 
         res._backward = backward
         return res
@@ -35,8 +35,8 @@ class Value:
         res = Value(self.data * other.data, (self, other), "*")
 
         def backward():
-            other.grad = self.data * res.grad
-            self.grad = other.data * res.grad
+            other.grad += self.data * res.grad
+            self.grad += other.data * res.grad
 
         res._backward = backward
 
@@ -47,7 +47,7 @@ class Value:
         res = Value(data, (self,), "tanh")
 
         def backward():
-            self.grad = (1 - data**2) * res.grad
+            self.grad += (1 - data**2) * res.grad
 
         res._backward = backward
         return res
