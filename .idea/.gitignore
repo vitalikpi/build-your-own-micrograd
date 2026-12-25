@@ -3,3 +3,5 @@
 /workspace.xml
 # Editor-based HTTP Client requests
 /httpRequests/
+# Per-machine settings: the Python interpreter (misc.xml) differs for every learner
+/misc.xml

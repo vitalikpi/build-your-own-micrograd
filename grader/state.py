@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -10,17 +11,21 @@ STATE_FILE = Path(os.environ.get('GRAD_STATE', ROOT / '.grad' / 'state.json')).r
 
 
 def stages():
-    """[(number, directory)] for every stage, in order."""
+    """[(number, directory)] for every stage, in order.
+
+    Test directories are sNN_slug, valid Python names, so IDEs (PyCharm) can run a single test.
+    """
     out = []
     for d in sorted(STAGES_DIR.iterdir()):
-        if d.is_dir() and d.name[:2].isdigit():
-            out.append((int(d.name[:2]), d))
+        m = re.fullmatch(r's(\d\d)_\w+', d.name)
+        if d.is_dir() and m:
+            out.append((int(m[1]), d))
     return out
 
 
 def instructions(path):
     """The stage's instructions, kept at the repo root (stages/NN-slug.md) so they're easy to find."""
-    return ROOT / 'stages' / f'{path.name}.md'
+    return next((ROOT / 'stages').glob(f'{path.name[1:3]}-*.md'))
 
 
 def stage_title(path):
@@ -61,7 +66,7 @@ MANIFEST = ROOT / 'stages' / 'index.json'
 
 def write_manifest():
     """stages/index.json lists the stages for the web page, which can't list a directory itself."""
-    manifest = [{'num': n, 'slug': path.name, 'title': stage_title(path)} for n, path in stages()]
+    manifest = [{'num': n, 'slug': instructions(path).stem, 'title': stage_title(path)} for n, path in stages()]
     text = json.dumps(manifest, indent=2, ensure_ascii=False) + '\n'
     if not MANIFEST.exists() or MANIFEST.read_text() != text:
         MANIFEST.write_text(text)

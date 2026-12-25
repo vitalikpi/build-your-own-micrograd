@@ -39,6 +39,17 @@ Fix and rerun until you see `PASS`. A pass moves you to the next stage automatic
 tells you which segment to watch and which file has the instructions. Go back to step 3 and
 repeat until stage 13. If you lose track, `./grad status` shows where you are.
 
+## In PyCharm (recommended)
+
+1. **File → Open** this folder. When PyCharm offers to create a virtual environment from
+   `requirements.txt`, accept it. That's the whole setup.
+2. Pick **grad test** (also **grad status**, **grad show**) in the run menu at the top right and
+   press ▶. It's the same as `./grad test` in a terminal.
+3. **To debug:** put a breakpoint in your code (`solution/micrograd/engine.py`), then run
+   **grad test** with the bug icon instead of ▶. Or open a stage's tests
+   (`grader/stages/s07_backward/test_stage.py`) and click the green arrow next to any test →
+   **Debug**. Tests don't time out while you're paused.
+
 ## Your progress page
 
 The repo includes a web page (`index.html`) that starts with a short intro and the setup

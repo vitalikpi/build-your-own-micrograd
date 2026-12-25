@@ -24,6 +24,8 @@ def _timeout(request):
     secs = marker.args[0] if marker else DEFAULT_TIMEOUT
 
     def on_alarm(signum, frame):
+        if sys.gettrace() is not None:  # paused in a debugger (IDE, pdb, breakpoint()): no time limit
+            return
         pytest.fail(f'timed out after {secs}s (infinite loop or recursion?)', pytrace=False)
 
     old = signal.signal(signal.SIGALRM, on_alarm)
