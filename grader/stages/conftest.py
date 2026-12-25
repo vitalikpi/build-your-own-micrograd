@@ -18,13 +18,21 @@ def pytest_configure(config):
     config.addinivalue_line('markers', 'timeout(seconds): per-test time limit')
 
 
+def debugger_attached():
+    """A debugger is active: pdb/breakpoint() use sys.settrace, PyCharm on 3.12+ uses sys.monitoring."""
+    if sys.gettrace() is not None:
+        return True
+    mon = getattr(sys, 'monitoring', None)
+    return bool(mon and mon.get_tool(mon.DEBUGGER_ID))
+
+
 @pytest.fixture(autouse=True)
 def _timeout(request):
     marker = request.node.get_closest_marker('timeout')
     secs = marker.args[0] if marker else DEFAULT_TIMEOUT
 
     def on_alarm(signum, frame):
-        if sys.gettrace() is not None:  # paused in a debugger (IDE, pdb, breakpoint()): no time limit
+        if debugger_attached():  # you may be paused at a breakpoint: no time limit
             return
         pytest.fail(f'timed out after {secs}s (infinite loop or recursion?)', pytrace=False)
 

@@ -28,6 +28,14 @@ def user(modname, *names):
     return vals[0] if len(vals) == 1 else vals
 
 
+def label(ns):
+    """Name every unlabelled Value in ns (pass locals()) after its variable, so a debugger shows
+    `x1w1` instead of an anonymous Value."""
+    for name, v in ns.items():
+        if not isinstance(v, type) and hasattr(v, 'label') and not v.label:
+            v.label = name
+
+
 def close(got, expected, rel=REL, abs_=ABS):
     try:
         got = float(got)
@@ -89,10 +97,13 @@ def apply(step, nodes, Value):
 
 def run(Value, prog, leaf_override=None):
     nodes = []
-    for i, step in enumerate(prog):
+    for i, (name, step) in enumerate(zip(names(prog), prog)):
         if leaf_override and i in leaf_override:
             step = ('leaf', (), leaf_override[i])
-        nodes.append(apply(step, nodes, Value))
+        node = apply(step, nodes, Value)
+        if hasattr(node, 'label') and not node.label:
+            node.label = name  # the same names as the "graph under test" listing
+        nodes.append(node)
     return nodes
 
 

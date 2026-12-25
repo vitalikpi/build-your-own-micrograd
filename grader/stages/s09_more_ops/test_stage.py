@@ -1,6 +1,6 @@
 import math
 
-from helpers import check, compare_program, random_program, user
+from helpers import check, compare_program, label, random_program, user
 
 OPS = ['add', 'mul', 'tanh', 'sub', 'div', 'neg', 'exp', 'pow',
        'add_c', 'radd_c', 'mul_c', 'rmul_c', 'sub_c', 'rsub_c', 'div_c', 'rdiv_c']
@@ -33,6 +33,7 @@ def test_each_op():
     for desc, fn, x, data, grad in CASES:
         a = Value(x)
         out = fn(a)
+        label(locals())
         check(out.data, data, f'a = Value({x}); ({desc}).data')
         out.backward()
         check(a.grad, grad, f'a = Value({x}); ({desc}).backward(); a.grad')
@@ -42,6 +43,7 @@ def test_binary_div_sub():
     Value = V()
     a, b = Value(3.0), Value(-2.0)
     c = a / b - a
+    label(locals())
     c.backward()
     check(c.data, -4.5, 'a / b - a with a=3, b=-2')
     check(a.grad, 1 / -2.0 - 1, 'd/da of a / b - a')
@@ -53,10 +55,12 @@ def test_tanh_from_exp():
     for x in (-1.7, -0.2, 0.0, 0.8813735870195432, 2.1):
         a1 = Value(x)
         o1 = a1.tanh()
+        label(locals())
         o1.backward()
         a2 = Value(x)
         e = (2 * a2).exp()
         o2 = (e - 1) / (e + 1)
+        label(locals())
         o2.backward()
         check(o2.data, o1.data, f'tanh via exp at x={x}: data')
         check(a2.grad, a1.grad, f'tanh via exp at x={x}: grad')

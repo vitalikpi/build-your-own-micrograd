@@ -1,7 +1,7 @@
 import math
 import random
 
-from helpers import check, fail, user
+from helpers import check, fail, label, user
 
 
 def V():
@@ -25,6 +25,7 @@ def test_ops():
         x, y, g = (round(rng.uniform(-2, 2), 3) for _ in range(3))
         a, b = Value(x), Value(y)
         out = a + b
+        label(locals())
         out.grad = g
         out._backward()
         check(a.grad, g, f'add: a.grad after out._backward() (a={x}, b={y}, out.grad={g})')
@@ -32,6 +33,7 @@ def test_ops():
 
         a, b = Value(x), Value(y)
         out = a * b
+        label(locals())
         out.grad = g
         out._backward()
         check(a.grad, y * g, f'mul: a.grad after out._backward() (a={x}, b={y}, out.grad={g})')
@@ -39,6 +41,7 @@ def test_ops():
 
         a = Value(x)
         out = a.tanh()
+        label(locals())
         out.grad = g
         out._backward()
         check(a.grad, (1 - math.tanh(x)**2) * g, f'tanh: a.grad after out._backward() (a={x}, out.grad={g})')
@@ -54,6 +57,7 @@ def test_video_neuron_step_by_step():
     x1w1x2w2 = x1w1 + x2w2
     n = x1w1x2w2 + b
     o = n.tanh()
+    label(locals())
     o.grad = 1.0
     for node in (o, n, b, x1w1x2w2, x2w2, x1w1):
         node._backward()
