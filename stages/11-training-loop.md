@@ -1,13 +1,12 @@
 # Stage 11: Loss and the training loop
 
-**Watch:** 1:51:04 – 1:57:56 — https://www.youtube.com/watch?v=VMj-3S1tku0&t=6664s
-(creating a tiny dataset, writing the loss function)
-and 2:01:12 – 2:14:03 — https://www.youtube.com/watch?v=VMj-3S1tku0&t=7272s
+**Watch:** 2:01:12 – 2:14:03 — https://www.youtube.com/watch?v=VMj-3S1tku0&t=7272s
 (doing gradient descent optimization manually, training the network)
 
 ## Task
 
-In `solution/micrograd/train.py`:
+The dataset and the loss come from the end of stage 10's video. To recap, rewatch
+[1:51:04 – 1:57:56](https://www.youtube.com/watch?v=VMj-3S1tku0&t=6664s). In `solution/micrograd/train.py`:
 
 ```python
 def squared_error_loss(ypred, ys):
@@ -26,7 +25,7 @@ xs = [[2.0, 3.0, -1.0], [3.0, -1.0, 0.5], [0.5, 1.0, 1.0], [1.0, 1.0, -1.0]]
 ys = [1.0, -1.0, -1.0, 1.0]
 ```
 
-Watch for the bug Karpathy hits at about 2:10: if you forget to reset the grads to zero before
+Watch for the bug Karpathy hits at [2:10:21](https://www.youtube.com/watch?v=VMj-3S1tku0&t=7821s): if you forget to reset the grads to zero before
 `backward()`, they accumulate across steps. Training still seems to work, but the losses
 come out wrong. The tests compare your loss after each step with the reference, so they catch it.
 

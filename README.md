@@ -135,8 +135,8 @@ solution/answers/neuron.py             stage 05 (by hand)
 | 07 | 1:17:32–1:22:28 | `backward()` with topological sort |
 | 08 | 1:22:28–1:27:05 | gradient accumulation (node used twice) |
 | 09 | 1:27:05–1:43:55 | constants, `exp`, `**`, `/`, `-` |
-| 10 | 1:43:55–1:51:04, 1:57:56–2:01:12 | Neuron / Layer / MLP / parameters |
-| 11 | 1:51:04–1:57:56, 2:01:12–2:14:03 | loss + training loop |
+| 10 | 1:43:55–2:01:12 | Neuron / Layer / MLP / parameters |
+| 11 | 2:01:12–2:14:03 | loss + training loop |
 | 12 | 2:14:03–2:21:10 | `relu`, `Module`, the repo's `nn.py` |
 | 13 | 2:21:10–2:25:20 + demo.ipynb | train a moons classifier to ≥ 95% held-out accuracy |
 
