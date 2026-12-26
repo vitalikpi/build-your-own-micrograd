@@ -76,7 +76,9 @@ def cmd_status():
 
 def cmd_show(args):
     n = int(args[0]) if args else min(state.current(), state.stages()[-1][0])
-    print(state.instructions(dict(state.stages())[n]).read_text())
+    text = state.instructions(dict(state.stages())[n]).read_text()
+    # quiz blocks are for the web page, which asks them while the video plays
+    print(re.sub(r'\n*<!-- Quiz:.*', '', text, flags=re.S).rstrip() + '\n')
 
 
 def cmd_test(args):

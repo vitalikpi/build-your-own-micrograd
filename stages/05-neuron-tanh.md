@@ -25,3 +25,35 @@ o = n.tanh()
 Fill `solution/answers/neuron.py` with `do/dnode` for every node. You may use `math.tanh` and
 arithmetic, but not your engine. The key step is the local derivative of tanh:
 `d/dn tanh(n) = 1 - tanh(n)**2`.
+
+<!-- Quiz: the video pauses at each `at:` and asks; `reveal:` is where Karpathy answers. -->
+
+```quiz
+at: 57:05
+reveal: 57:20
+q: Why can't Value compute tanh yet, using only + and *?
+- tanh needs exponentiation (correct)
+- tanh needs division by zero
+- tanh only works on numpy arrays
+why: tanh(x) = (e²ˣ − 1)/(e²ˣ + 1). Karpathy implements tanh as one operation instead of adding exp now.
+```
+
+```quiz
+at: 1:03:12
+reveal: 1:03:51
+q: o = tanh(n). What's do/dn, written using o?
+- 1 − o² (correct)
+- o
+- 1 − o
+why: d/dx tanh(x) = 1 − tanh²(x), and tanh(n) is just o, which you already computed.
+```
+
+```quiz
+at: 1:06:28
+reveal: 1:07:09
+q: x2 = 0 and w2 = 1 feed a * node whose gradient is 0.5. What's w2.grad?
+- 0 (correct)
+- 0.5
+- 1
+why: w2's gradient is x2 · 0.5, and x2 is 0. Wiggling w2 can't change anything while it's multiplied by 0.
+```

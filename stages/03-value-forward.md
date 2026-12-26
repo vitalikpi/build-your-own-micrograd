@@ -40,3 +40,35 @@ Optional: the graphviz `draw_dot` from the video (not graded). It helps a lot in
 - the video's expression `L = (a*b + c) * f` gives -8.0
 - `_prev`, `_op`, `label`, initial `grad`
 - random add/mul graphs match the reference values
+
+<!-- Quiz: the video pauses at each `at:` and asks; `reveal:` is where Karpathy answers. -->
+
+```quiz
+at: 20:29
+reveal: 20:39
+q: You write a + b where a and b are Value objects. What does Python actually run?
+- a.__add__(b) (correct)
+- b.__add__(a)
+- Value.add(a, b)
+why: Operators are syntax for "dunder" methods. + on the left operand calls its __add__.
+```
+
+```quiz
+at: 23:24
+reveal: 23:31
+q: You create a = Value(2.0) directly. What is a._prev?
+- An empty set (correct)
+- {a}
+- None
+why: A leaf wasn't produced by any operation, so it has no children. Only + and * pass _children.
+```
+
+```quiz
+at: 31:05
+reveal: 31:18
+q: Every .grad starts at 0. What does a gradient of 0 say about a node?
+- Changing it doesn't change the output L (correct)
+- The node's value is 0
+- The node hasn't been created yet
+why: The gradient is dL/dnode. Zero means "no effect", the safe assumption before backprop runs.
+```

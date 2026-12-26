@@ -54,3 +54,55 @@ Always use the gradient of the node directly above, the one this node feeds into
 Moving every leaf in the direction of its gradient should push `L` up, so `L_after_step`
 should come out a little higher than `L` before the step. If it went down, look for a wrong
 sign in `grads`.
+
+<!-- Quiz: the video pauses at each `at:` and asks; `reveal:` is where Karpathy answers. -->
+
+```quiz
+at: 32:20
+reveal: 32:35
+q: What's dL/dL?
+- 1 (correct)
+- 0
+- −8, the value of L
+why: Nudge L by h and L changes by exactly h. This is the starting point of every backward pass.
+```
+
+```quiz
+at: 34:54
+reveal: 35:01
+q: L = d · f with d = 4 and f = −2. What's dL/dd?
+- −2, the value of f (correct)
+- 4, the value of d
+- 1
+why: A product's derivative with respect to one input is the other input.
+```
+
+```quiz
+at: 44:21
+reveal: 45:22
+q: d = c + e, and dL/dd = −2. What's dL/dc?
+- −2 (correct)
+- 1
+- 10, the value of c
+why: The chain rule: dL/dc = dL/dd · dd/dc = −2 · 1. A + node passes the gradient through unchanged.
+```
+
+```quiz
+at: 47:56
+reveal: 49:28
+q: e = a · b with a = 2, b = −3, and dL/de = −2. What's dL/da?
+- 6 (correct)
+- −2
+- −3
+why: dL/de · de/da = −2 · b = −2 · −3 = 6.
+```
+
+```quiz
+at: 51:52
+reveal: 52:32
+q: Nudge every leaf a small step in the direction of its gradient and redo the forward pass. What happens to L = −8?
+- It goes up, becoming less negative (correct)
+- It goes down
+- It stays −8
+why: The gradient points in the direction that increases L. This is one optimization step, in reverse.
+```

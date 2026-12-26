@@ -39,3 +39,45 @@ class MLP:
 - parameter counts (`MLP(3, [4, 4, 1])` has 41)
 - initial weights in [-1, 1]
 - with injected weights: forward values and gradients of every parameter match the reference
+
+<!-- Quiz: the video pauses at each `at:` and asks; `reveal:` is where Karpathy answers. -->
+
+```quiz
+at: 1:48:02
+reveal: 1:48:09
+q: In a layer, what does each neuron receive?
+- All of the layer's inputs (correct)
+- One input each
+- The previous neuron's output
+why: Each neuron is fully connected to the input. That's why Neuron(nin) has nin weights.
+```
+
+```quiz
+at: 1:53:45
+reveal: 1:53:55
+q: Why square (prediction − target) in the loss?
+- To discard the sign, so misses in either direction count as error (correct)
+- To make the loss smaller
+- Because tanh needs it
+why: Positive and negative errors would otherwise cancel out. The absolute value would also work.
+```
+
+```quiz
+at: 1:57:30
+reveal: 1:57:46
+q: After loss.backward(), the input data has gradients too. Will training change the inputs?
+- No, the data is fixed; only weights and biases get updated (correct)
+- Yes, every node with a gradient is updated
+- Only the targets ys
+why: That's exactly why parameters() exists: it lists the values we're allowed to change.
+```
+
+```quiz
+at: 2:00:55
+reveal: 2:01:02
+q: How many parameters does MLP(3, [4, 4, 1]) have?
+- 41 (correct)
+- 9
+- 36
+why: (3+1)·4 + (4+1)·4 + (4+1)·1 = 16 + 20 + 5.
+```

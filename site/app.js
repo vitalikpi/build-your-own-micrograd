@@ -76,7 +76,27 @@
   const WATCH = /(\d[\d:]*) – (\d[\d:]*) — (https:\/\/\S+)/;
   const secs = (t) => t.split(':').reduce((s, p) => s * 60 + Number(p), 0);
 
+  // A ```quiz block: `at: 1:29:15`, `q: question`, `- option` lines (one ends in "(correct)"),
+  // `why: explanation`. Other keys (like `reveal:`) are notes for the author.
+  function parseQuiz(body) {
+    const q = { options: [] };
+    for (const line of body.split('\n')) {
+      let m = line.match(/^(at|q|why):\s*(.*)$/);
+      if (m) q[m[1]] = m[2].trim();
+      else if ((m = line.match(/^-\s+(.*?)(\s*\(correct\))?\s*$/))) q.options.push({ text: m[1], correct: !!m[2] });
+    }
+    if (!q.at || !q.q || !q.options.some((o) => o.correct)) return null;
+    return { ...q, t: secs(q.at) };
+  }
+
   function parseStage(md) {
+    const quizzes = [];
+    md = md.replace(/```quiz\n([\s\S]*?)```/g, (_, body) => {
+      const q = parseQuiz(body);
+      if (q) quizzes.push(q);
+      return '';
+    }).replace(/<!-- Quiz:[\s\S]*?-->/, '');
+    quizzes.sort((a, b) => a.t - b.t);
     const lines = md.split('\n');
     const title = lines[0].replace(/^#\s*Stage \d+:\s*/, '');
     let i = 1;
@@ -96,7 +116,7 @@
       const nl = p.indexOf('\n');
       return { heading: p.slice(0, nl).trim(), body: p.slice(nl + 1).trim() };
     });
-    return { title, segments, intro, sections };
+    return { title, segments, intro, sections, quizzes };
   }
 
   const mdToHtml = (s) => marked.parse(s);
@@ -173,7 +193,7 @@
   }
 
   // ---------- stage page ----------
-  function videoCard(segments) {
+  function videoCard(segments, quizzes) {
     if (!segments.length) return '';
     const tabs = segments.length > 1
       ? `<div class="video-tabs">${segments.map((g, i) => `<button class="video-tab${i ? '' : ' active'}" data-i="${i}">Part ${i + 1} · ${g.from}–${g.to}</button>`).join('')}</div>`
@@ -181,13 +201,109 @@
     return `<section class="card">
       <div class="card-head"><span class="icon violet">${ICONS.play}</span>Watch<span class="sub">${duration(segments)} of video</span></div>
       ${tabs}
-      <div class="video-frame"><iframe id="video" title="Lecture segment" loading="lazy"
+      <div class="video-wrap"><div class="video-frame"><iframe id="video" title="Lecture segment" loading="lazy"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        allowfullscreen src="${embed(segments[0])}"></iframe></div>
+        allowfullscreen src="${embed(segments[0])}"></iframe></div><div class="quiz" id="quiz" hidden></div></div>
       <div class="video-caption" id="video-caption">${caption(segments[0])}</div>
+      ${quizzes.length ? '<div class="video-quiz" id="quiz-score"></div>' : ''}
     </section>`;
   }
-  const embed = (g) => `https://www.youtube-nocookie.com/embed/${VIDEO}?start=${g.start}&end=${g.end}&rel=0&modestbranding=1`;
+  const embed = (g) => `https://www.youtube-nocookie.com/embed/${VIDEO}?start=${g.start}&end=${g.end}&rel=0&modestbranding=1` +
+    `&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+
+  // ---------- quizzes: the video pauses at each ```quiz `at:` time and asks ----------
+  // Answers are kept in this browser only (localStorage); nothing is graded.
+  let ytApi = null;
+  let quizTimer = null;
+
+  function youtubeApi() {
+    ytApi ||= new Promise((resolve) => {
+      window.onYouTubeIframeAPIReady = () => resolve(window.YT);
+      const s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(s);
+    });
+    return ytApi;
+  }
+
+  const quizKey = (num, q) => `quiz:${num}:${q.at}`;
+  function quizAnswer(num, q) {
+    try { return localStorage.getItem(quizKey(num, q)); } catch { return null; }
+  }
+  function saveQuizAnswer(num, q, value) {
+    try { value ? localStorage.setItem(quizKey(num, q), value) : localStorage.removeItem(quizKey(num, q)); } catch { /* private mode */ }
+  }
+
+  async function startQuizzes(num, quizzes) {
+    clearInterval(quizTimer);
+    if (!quizzes.length) return;
+    quizScore(num, quizzes);
+    const seq = renderSeq;
+    const YT = await youtubeApi();
+    if (seq !== renderSeq || !$('#video')) return;
+    const player = new YT.Player('video');
+    let last = null;
+    quizTimer = setInterval(() => {
+      if (seq !== renderSeq) return clearInterval(quizTimer);
+      if (typeof player.getPlayerState !== 'function' || player.getPlayerState() !== YT.PlayerState.PLAYING) return;
+      const t = player.getCurrentTime();
+      // only normal playback crosses a quiz; a seek (a jump of seconds) doesn't trigger one
+      if (last !== null && t > last && t - last < 2) {
+        const q = quizzes.find((q) => last < q.t && q.t <= t && !quizAnswer(num, q));
+        if (q) {
+          player.pauseVideo();
+          showQuiz(num, q, player, quizzes);
+        }
+      }
+      last = t;
+    }, 250);
+  }
+
+  function showQuiz(num, q, player, quizzes) {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    const box = $('#quiz');
+    box.innerHTML = `<div class="quiz-card">
+      <div class="quiz-kicker">Quick check · ${esc(q.at)}</div>
+      <div class="quiz-q">${esc(q.q)}</div>
+      <div class="quiz-options">${q.options.map((o, i) => `<button class="quiz-option" data-i="${i}">${esc(o.text)}</button>`).join('')}</div>
+      <div class="quiz-why" hidden></div>
+      <div class="quiz-actions"><button class="btn ghost quiz-continue">Skip</button></div>
+    </div>`;
+    box.hidden = false;
+    const cont = box.querySelector('.quiz-continue');
+    box.querySelectorAll('.quiz-option').forEach((btn) => btn.addEventListener('click', () => {
+      const picked = q.options[btn.dataset.i];
+      box.querySelectorAll('.quiz-option').forEach((b) => {
+        b.disabled = true;
+        b.classList.toggle('right', q.options[b.dataset.i].correct);
+      });
+      if (!picked.correct) btn.classList.add('wrong');
+      const why = box.querySelector('.quiz-why');
+      why.innerHTML = `<strong>${picked.correct ? 'Right.' : 'Not quite.'}</strong> ${esc(q.why || '')}`;
+      why.hidden = false;
+      saveQuizAnswer(num, q, picked.correct ? 'right' : 'wrong');
+      cont.textContent = 'Continue';
+      cont.classList.remove('ghost');
+      quizScore(num, quizzes);
+    }));
+    cont.addEventListener('click', () => {
+      box.hidden = true;
+      player.playVideo();
+    });
+  }
+
+  function quizScore(num, quizzes) {
+    const el = $('#quiz-score');
+    if (!el) return;
+    const answers = quizzes.map((q) => quizAnswer(num, q)).filter(Boolean);
+    const right = answers.filter((a) => a === 'right').length;
+    el.innerHTML = `${ICONS.bulb}The video pauses ${quizzes.length} time${quizzes.length === 1 ? '' : 's'} for a quick question` +
+      (answers.length ? ` · ${right} of ${answers.length} right · <button class="link-btn" id="quiz-reset">ask again</button>` : '');
+    $('#quiz-reset')?.addEventListener('click', () => {
+      quizzes.forEach((q) => saveQuizAnswer(num, q, null));
+      quizScore(num, quizzes);
+    });
+  }
   const caption = (g) => `<strong>${g.from} – ${g.to}</strong>${g.caption ? ` · ${esc(g.caption)}` : ''} · stops automatically at ${g.to}`;
 
   function doneBanner(st) {
@@ -338,7 +454,7 @@
       ${eyebrow}
       <h1 class="stage-title">${inline(s.title)}</h1>
       ${doneBanner(st)}
-      ${videoCard(s.segments)}
+      ${videoCard(s.segments, s.quizzes)}
       ${s.intro ? `<div class="md" style="margin:0 4px 20px;color:var(--muted)">${mdToHtml(s.intro)}</div>` : ''}
       ${task ? `<section class="card"><div class="card-head"><span class="icon blue">${ICONS.code}</span>Your task</div><div class="card-body md">${mdToHtml(task.body)}</div></section>` : ''}
       ${checks ? `<section class="card"><div class="card-head"><span class="icon green">${ICONS.flask}</span>Tests<span class="sub">what <code>./grad test</code> checks</span></div><div class="card-body md checks${st === 'done' ? ' passed' : ''}">${mdToHtml(checks.body)}</div></section>` : ''}
@@ -360,6 +476,7 @@
       $('#video').src = embed(g);
       $('#video-caption').innerHTML = caption(g);
     }));
+    startQuizzes(stage.num, s.quizzes);
     animate(content);
   }
 

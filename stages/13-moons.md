@@ -25,3 +25,15 @@ steps of SGD with the learning rate decaying from 1.0 to 0.1.
 - trained on 100 noisy moon points, the model must reach **≥ 95% accuracy on 200 new points**
   from the same distribution
 - time limit 300 s (pure-Python autograd is slow; the demo setup takes about a minute)
+
+<!-- Quiz: the video pauses at each `at:` and asks; `reveal:` is where Karpathy answers. -->
+
+```quiz
+at: 2:22:50
+reveal: 2:23:05
+q: Deep inside PyTorch's tanh backward kernel, what formula should you expect to find?
+- grad · (1 − t²), where t is tanh's output (correct)
+- grad · t
+- grad · eᵗ
+why: It's the same local derivative you wrote in stage 6. Production code just has more types and devices.
+```

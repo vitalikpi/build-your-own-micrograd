@@ -25,3 +25,25 @@ Bring your code up to the repo version, while staying compatible with stages 10â
 - `Module` inheritance and `zero_grad()`
 - `Neuron(..., nonlin=False)` is linear
 - `MLP(..., act='relu')` with injected weights matches the reference, values and grads
+
+<!-- Quiz: the video pauses at each `at:` and asks; `reveal:` is where Karpathy answers. -->
+
+```quiz
+at: 2:17:19
+reveal: 2:17:27
+q: The real micrograd repo doesn't use tanh as its non-linearity. What does it use?
+- ReLU (correct)
+- Sigmoid
+- None
+why: Any of them work in an MLP. Karpathy used tanh in the lecture because its derivative is more interesting.
+```
+
+```quiz
+at: 2:18:14
+reveal: 2:18:36
+q: Why does the repo add a Module parent class?
+- To match PyTorch's nn.Module and share zero_grad() (correct)
+- Python requires it for parameters()
+- To make the network faster
+why: Every layer type gets parameters() and zero_grad() from one place, just like in PyTorch.
+```

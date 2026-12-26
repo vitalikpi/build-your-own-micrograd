@@ -80,3 +80,35 @@ you can adjust, and learning means nudging each one in the direction that makes 
 smaller. Nudging every input one at a time, as you do here, works but gets slow when there
 are thousands of them. The rest of the video builds a faster way to get the same numbers, and
 `partials` is how you can check that it's right.
+
+<!-- Quiz: the video pauses at each `at:` and asks; `reveal:` is where Karpathy answers. -->
+
+```quiz
+at: 16:33
+reveal: 16:51
+q: d = a·b + c with a = 2, b = −3, c = 10. Bump a up a little. Does d go up or down?
+- Down (correct)
+- Up
+- It doesn't change
+why: a is multiplied by b = −3, so a bigger a adds a more negative number. ∂d/∂a = b = −3.
+```
+
+```quiz
+at: 18:13
+reveal: 18:22
+q: Same d = a·b + c. What's ∂d/∂b?
+- 2, the value of a (correct)
+- −3, the value of b
+- 1
+why: For a product, the derivative with respect to one factor is the other factor.
+```
+
+```quiz
+at: 18:38
+reveal: 18:53
+q: And ∂d/∂c?
+- 1 (correct)
+- 10, the value of c
+- 0
+why: c is simply added, so d changes by exactly as much as c does.
+```

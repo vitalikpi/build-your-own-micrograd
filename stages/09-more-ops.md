@@ -24,3 +24,45 @@ PyTorch isn't required. The grader compares you against the reference implementa
 - each operator and reflected operator, value and gradient
 - tanh-from-exp vs `tanh()`
 - random graphs using every op, with node reuse, compared against the reference
+
+<!-- Quiz: the video pauses at each `at:` and asks; `reveal:` is where Karpathy answers. -->
+
+```quiz
+at: 1:29:15
+reveal: 1:29:22
+q: a * 2 works now. Does 2 * a?
+- No, not until Value has __rmul__ (correct)
+- Yes, multiplication is commutative
+- Only if a.data is an int
+why: Python first tries int.__mul__(2, a), which fails. Then it falls back to a.__rmul__(2).
+```
+
+```quiz
+at: 1:31:00
+reveal: 1:31:25
+q: out = a.exp(). What's the local derivative in its _backward?
+- out.data, since d/dx eˣ = eˣ (correct)
+- a.data
+- 1
+why: eˣ is its own derivative, and the forward pass already computed it.
+```
+
+```quiz
+at: 1:34:17
+reveal: 1:35:31
+q: out = a ** n, with n a plain number. What does _backward add to a.grad?
+- n · a.data**(n−1) · out.grad (correct)
+- n · out.data**(n−1) · out.grad
+- a.data**n · out.grad
+why: The power rule uses the input x, not the output xⁿ. Mixing them up is an easy bug.
+```
+
+```quiz
+at: 1:37:24
+reveal: 1:37:41
+q: You rebuild tanh out of exp, −, + and /. Do the gradients on w1, x1, w2 and x2 change?
+- No, they're identical (correct)
+- Yes, because the graph is longer
+- Only the output value changes
+why: The two graphs compute the same function, so the derivatives must match.
+```

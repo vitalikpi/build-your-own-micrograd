@@ -33,3 +33,45 @@ come out wrong. The tests compare your loss after each step with the reference, 
 - `squared_error_loss` value and gradients
 - 20 training steps of `MLP(3, [4, 4, 1])` from fixed weights: loss trace and final weights
   match the reference
+
+<!-- Quiz: the video pauses at each `at:` and asks; `reveal:` is where Karpathy answers. -->
+
+```quiz
+at: 2:02:32
+reveal: 2:03:21
+q: The update is p.data += 0.01 * p.grad. Does this lower the loss?
+- No, it needs a minus sign (correct)
+- Yes
+- Only if the gradient is positive
+why: The gradient points toward increasing loss. To minimize it, step the opposite way.
+```
+
+```quiz
+at: 2:06:39
+reveal: 2:07:03
+q: What can happen if the learning rate is too large?
+- Training overshoots and the loss can blow up (correct)
+- Training always just converges faster
+- The gradients become zero
+why: The gradient only describes the loss very locally. A huge step can land somewhere completely different.
+```
+
+```quiz
+at: 2:10:20
+reveal: 2:11:04
+q: The loss went down nicely. Is anything wrong with this training loop?
+- Yes: the grads are never reset to zero (correct)
+- No, it's correct
+- Yes: the learning rate is too small
+why: Every backward() uses +=, so gradients pile up across steps unless you zero them before backward().
+```
+
+```quiz
+at: 2:12:50
+reveal: 2:13:05
+q: Why did the buggy version converge *faster*?
+- Accumulated gradients acted like a huge step size (correct)
+- Zeroing the grads slows the network down
+- It was just luck
+why: The problem is so easy that big steps still worked. On a harder problem the bug would hurt.
+```
