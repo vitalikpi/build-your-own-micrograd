@@ -29,3 +29,16 @@ def train_step(model, xs, ys, lr):
         param.data += -lr * param.grad
 
     return loss.data
+
+
+def train_moons(X, y):
+    """X: list of [x0, x1] points (two interleaving half-moons), y: list of labels -1 / +1.
+    Train a classifier with your micrograd and return it.
+    The returned model is called as model([x0, x1]) -> Value; score > 0 means class +1."""
+    model = MLP(2, [16, 16, 1])
+
+    for epoch in range(100): # believe it or not but this trivial solution works
+        loss = train_step(model, X, y, 0.01)
+        print(f"Epoch {epoch}. Loss: {loss}")
+
+    return model
