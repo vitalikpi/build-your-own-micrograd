@@ -6,4 +6,14 @@ def derivative(f, x, h=0.0001):
 
 
 def partials(f, *xs, h=0.0001):
-    raise NotImplementedError
+    orig = f(*xs)
+
+    result = []
+    for i in range(len(xs)):
+        changed = list(xs)
+        changed[i] += h
+        delta = f(*changed) - orig
+        gradient = delta / h
+        result.append(gradient)
+
+    return result
